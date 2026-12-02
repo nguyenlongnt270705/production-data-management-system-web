@@ -1,0 +1,49 @@
+<div class="kt-form-item w-full">
+  <div class="kt-form-control">
+    @if (type() === 'password') {
+      <div class="relative w-full">
+        <input
+          class="kt-input w-full pe-10"
+          [type]="showPassword() ? 'text' : 'password'"
+          [attr.aria-invalid]="invalid() || null"
+          [placeholder]="placeholder()"
+          [autocomplete]="autocomplete() || null"
+          [disabled]="isDisabled() || disabled()"
+          [value]="value()"
+          (input)="onInput($event)"
+          (blur)="markTouched()"
+        />
+        <button
+          class="kt-btn kt-btn-icon kt-btn-ghost size-6 absolute end-2 top-1/2 -translate-y-1/2"
+          type="button"
+          [attr.aria-label]="showPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+          [disabled]="isDisabled() || disabled()"
+          (click)="togglePassword()"
+        >
+          <img
+            class="password-toggle-icon size-5 opacity-45"
+            [src]="showPassword() ? 'assets/icons/eye-off.png' : 'assets/icons/eye-open.png'"
+            alt=""
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+    } @else {
+      <input
+        class="kt-input w-full"
+        [type]="type()"
+        [attr.aria-invalid]="invalid() || null"
+        [placeholder]="placeholder()"
+        [autocomplete]="autocomplete() || null"
+        [disabled]="isDisabled() || disabled()"
+        [value]="value()"
+        (input)="onInput($event)"
+        (blur)="markTouched()"
+      />
+    }
+  </div>
+
+  @if (errorMessage()) {
+    <div class="kt-form-message">{{ errorMessage() }}</div>
+  }
+</div>

@@ -1,0 +1,55 @@
+<div class="login-page">
+  <div class="bg-shape bg-shape-a"></div>
+  <div class="bg-shape bg-shape-b"></div>
+  <div class="bg-shape bg-shape-c"></div>
+  <div class="bg-shape bg-shape-d"></div>
+  <div class="bg-shape bg-shape-e"></div>
+  <div class="bg-shape bg-shape-f"></div>
+  <div class="bg-shape bg-shape-g"></div>
+  <div class="bg-shape bg-shape-h"></div>
+
+  <img class="logo" src="assets/icons/logo.png" alt="VNPT Technology" />
+
+  <section class="card">
+    <img class="illustration" src="assets/icons/login-picture.png" alt="" />
+
+    <form class="login-form" [formGroup]="form" (ngSubmit)="submit()">
+      <app-input-text
+        formControlName="identifier"
+        placeholder="Tài khoản/Email"
+        autocomplete="username"
+        [invalid]="form.controls.identifier.invalid && form.controls.identifier.touched"
+        [errorMessage]="
+          form.controls.identifier.invalid && form.controls.identifier.touched
+            ? 'Trường tài khoản/email là bắt buộc'
+            : ''
+        "
+      />
+
+      <app-input-text
+        formControlName="password"
+        type="password"
+        placeholder="Mật khẩu"
+        autocomplete="current-password"
+        [invalid]="form.controls.password.invalid && form.controls.password.touched"
+        [errorMessage]="
+          form.controls.password.invalid && form.controls.password.touched
+            ? 'Trường mật khẩu là bắt buộc'
+            : ''
+        "
+      />
+
+      <div class="row">
+        <label class="remember">
+          <input type="checkbox" formControlName="remember" class="kt-checkbox" />
+          Lưu mật khẩu
+        </label>
+        <button class="forgot" type="button">Quên mật khẩu?</button>
+      </div>
+
+      <button class="kt-btn kt-btn-primary submit" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Đang đăng nhập...' : 'Đăng nhập' }}
+      </button>
+    </form>
+  </section>
+</div>
