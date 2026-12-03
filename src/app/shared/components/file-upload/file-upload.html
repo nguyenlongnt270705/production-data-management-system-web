@@ -1,0 +1,189 @@
+<div class="rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-4 shadow-sm">
+  <h2 class="m-0 mb-4 text-[16px] font-semibold text-[#08549e]">{{ heading() }}</h2>
+
+  <p-fileupload
+    #uploader
+    name="files"
+    mode="advanced"
+    [accept]="accept()"
+    [multiple]="multiple()"
+    [auto]="false"
+    [customUpload]="true"
+    [maxFileSize]="maxFileSize()"
+    chooseLabel="Chọn file"
+    [pt]="{
+      root: { class: 'border-0!' },
+      header: { class: 'hidden!' },
+      content: { class: 'p-0!' },
+    }"
+    (onSelect)="onSelect($event)"
+  >
+    <ng-template #content>
+      @if (confirmedPreviewUrl()) {
+        <div class="flex flex-col gap-3">
+          <button
+            type="button"
+            class="group relative block w-full cursor-pointer overflow-hidden rounded-[8px] border border-[#cfd6dd] bg-[#0f172a] p-0"
+            (click)="openPreview($event)"
+          >
+            <img
+              class="block aspect-square w-full object-cover transition-[filter] duration-200 group-hover:brightness-50"
+              [src]="confirmedPreviewUrl()!"
+              alt="Avatar"
+            />
+            <span
+              class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              aria-hidden="true"
+            >
+              <img
+                class="block size-8 object-contain brightness-0 invert"
+                src="assets/icons/eye-open.svg"
+                width="32"
+                height="32"
+                alt=""
+              />
+            </span>
+          </button>
+          <div class="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-3 py-1.5 text-sm text-[#39465f]"
+              (click)="cancelConfirmed($event)"
+            >
+              Huỷ
+            </button>
+            <button
+              type="button"
+              class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-3 py-1.5 text-sm text-white"
+              (click)="changeConfirmed($event)"
+            >
+              Đổi ảnh
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div
+          class="flex cursor-pointer flex-col items-center gap-2 rounded-md border-2 border-dashed border-[#cfd6dd] p-6"
+          (click)="openChooser()"
+        >
+          <svg data-p-icon="cloud-upload" [size]="32" class="text-[#6b7c8f]"></svg>
+          <div class="text-sm font-medium text-[#39465f]">{{ emptyLabel() }}</div>
+          <div class="text-xs text-[#6b7c8f]">{{ hint() }}</div>
+        </div>
+      }
+    </ng-template>
+  </p-fileupload>
+</div>
+
+@if (modalMode() === 'crop' && sourcePreviewUrl()) {
+  <div
+    class="fixed inset-0 z-[1400] flex items-center justify-center bg-black/45 p-4"
+    (click)="cancelCrop()"
+  >
+    <div
+      class="flex w-full max-w-[560px] flex-col gap-4 rounded-[12px] border border-[#cfd6dd] bg-white p-4 shadow-xl"
+      (click)="$event.stopPropagation()"
+    >
+      <h3 class="m-0 text-[16px] font-semibold text-[#08549e]">Chỉnh ảnh đại diện</h3>
+
+      <div
+        #stage
+        class="relative aspect-[4/3] w-full touch-none overflow-hidden rounded-[8px] bg-[#0f172a] select-none"
+      >
+        <img
+          class="pointer-events-none absolute inset-0 h-full w-full object-contain"
+          [src]="sourcePreviewUrl()!"
+          alt="Crop preview"
+          (load)="onImageLoaded()"
+        />
+
+        <div
+          class="absolute cursor-move border-2 border-white shadow-[0_0_0_9999px_rgba(15,23,42,0.45)]"
+          [style.left.px]="cropBox().x"
+          [style.top.px]="cropBox().y"
+          [style.width.px]="cropBox().size"
+          [style.height.px]="cropBox().size"
+          (mousedown)="startDrag('move', $event)"
+          (touchstart)="startDrag('move', $event)"
+        >
+          <span
+            class="absolute top-[-6px] left-[-6px] size-3 cursor-nwse-resize rounded-full border-2 border-white bg-[#08549e]"
+            (mousedown)="startDrag('nw', $event)"
+            (touchstart)="startDrag('nw', $event)"
+          ></span>
+          <span
+            class="absolute top-[-6px] right-[-6px] size-3 cursor-nesw-resize rounded-full border-2 border-white bg-[#08549e]"
+            (mousedown)="startDrag('ne', $event)"
+            (touchstart)="startDrag('ne', $event)"
+          ></span>
+          <span
+            class="absolute bottom-[-6px] left-[-6px] size-3 cursor-nesw-resize rounded-full border-2 border-white bg-[#08549e]"
+            (mousedown)="startDrag('sw', $event)"
+            (touchstart)="startDrag('sw', $event)"
+          ></span>
+          <span
+            class="absolute right-[-6px] bottom-[-6px] size-3 cursor-nwse-resize rounded-full border-2 border-white bg-[#08549e]"
+            (mousedown)="startDrag('se', $event)"
+            (touchstart)="startDrag('se', $event)"
+          ></span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button
+          type="button"
+          class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-3 py-1.5 text-sm text-[#39465f]"
+          (click)="cancelCrop($event)"
+        >
+          Huỷ
+        </button>
+        <button
+          type="button"
+          class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-3 py-1.5 text-sm text-white"
+          (click)="saveCrop($event)"
+        >
+          Lưu
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (modalMode() === 'preview' && confirmedPreviewUrl()) {
+  <div
+    class="fixed inset-0 z-[1400] flex items-center justify-center bg-black/45 p-4"
+    (click)="closePreview()"
+  >
+    <div
+      class="flex w-full max-w-[480px] flex-col gap-4 rounded-[12px] border border-[#cfd6dd] bg-white p-4 shadow-xl"
+      (click)="$event.stopPropagation()"
+    >
+      <h3 class="m-0 text-[16px] font-semibold text-[#08549e]">Xem ảnh đại diện</h3>
+
+      <div class="overflow-hidden rounded-[8px] border border-[#cfd6dd] bg-[#0f172a]">
+        <img
+          class="block aspect-square w-full object-cover"
+          [src]="confirmedPreviewUrl()!"
+          alt="Avatar preview"
+        />
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button
+          type="button"
+          class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-3 py-1.5 text-sm text-[#39465f]"
+          (click)="closePreview($event)"
+        >
+          Đóng
+        </button>
+        <button
+          type="button"
+          class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-3 py-1.5 text-sm text-white"
+          (click)="editBoundBox($event)"
+        >
+          Sửa
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -81,6 +81,38 @@
   }
 }
 
+/* User create: PrimeNG DatePicker match form control height */
+.user-create-datepicker.p-datepicker,
+.user-create-datepicker {
+  width: 100%;
+}
+
+.user-create-datepicker .p-datepicker-input,
+.user-create-datepicker input {
+  height: 2.5rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+/* User create: form 2/3 + avatar 1/3 side by side */
+.user-create-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.user-create-layout__avatar {
+  align-self: start;
+  width: 100%;
+}
+
+@media (min-width: 960px) {
+  .user-create-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  }
+}
+
 /* ApexCharts tooltip: full card, never clipped mid-box */
 .apexcharts-tooltip {
   z-index: 80 !important;

@@ -16,7 +16,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   },
 })
 export class InputText implements ControlValueAccessor {
-  readonly type = input<'text' | 'password' | 'email'>('text');
+  readonly type = input<'text' | 'email'>('text');
   readonly placeholder = input('');
   readonly autocomplete = input('');
   readonly disabled = input(false);
@@ -25,7 +25,6 @@ export class InputText implements ControlValueAccessor {
 
   readonly value = signal('');
   readonly isDisabled = signal(false);
-  readonly showPassword = signal(false);
 
   private onChange: (value: string) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -54,9 +53,5 @@ export class InputText implements ControlValueAccessor {
 
   markTouched(): void {
     this.onTouched();
-  }
-
-  togglePassword(): void {
-    this.showPassword.update((visible) => !visible);
   }
 }

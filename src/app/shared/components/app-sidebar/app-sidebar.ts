@@ -1,57 +1,53 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter } from 'rxjs';
 
 export type SidebarChild = {
   id: string;
   label: string;
+  path: string;
 };
 
 export type SidebarItem = {
   id: string;
   label: string;
   icon: 'home' | 'grid' | 'chart';
+  path?: string;
   children?: SidebarChild[];
 };
 
 @Component({
   selector: 'app-sidebar',
+  imports: [RouterLink],
   templateUrl: './app-sidebar.html',
   host: {
     class: 'block h-full',
   },
 })
 export class AppSidebar {
-  readonly collapsed = signal(false);
-  readonly activeChildId = signal('equipment-list');
-  readonly expandedIds = signal<Set<string>>(new Set(['equipment', 'reports']));
+  private readonly router = inject(Router);
 
-  readonly title = 'Quản lý máy móc thiết bị';
+  readonly collapsed = signal(false);
+  readonly currentUrl = signal(this.router.url);
+  readonly expandedIds = signal<Set<string>>(new Set(['user']));
+
+  readonly title = 'Quản lý nhân sự';
 
   readonly items: SidebarItem[] = [
-    { id: 'home', label: 'Trang chủ', icon: 'home' },
+    { id: 'home', label: 'Trang chủ', icon: 'home', path: '/home' },
     {
-      id: 'equipment',
-      label: 'Quản lý máy móc thiết bị',
+      id: 'user',
+      label: 'Quản lý nhân sự',
       icon: 'grid',
-      children: [
-        { id: 'equipment-list', label: 'Danh sách thiết bị' },
-        { id: 'machine-type', label: 'Quản lý kiểu máy' },
-        { id: 'maintenance', label: 'Quản lý bảo trì bảo dưỡng' },
-        { id: 'issue', label: 'Quản lý Sự cố' },
-        { id: 'part', label: 'Quản lý phụ tùng' },
-        { id: 'consumption', label: 'Quản lý vật tư tiêu hao' },
-      ],
-    },
-    {
-      id: 'reports',
-      label: 'Báo cáo',
-      icon: 'chart',
-      children: [
-        { id: 'usage-input', label: 'Nhập liệu Kết quả sử dụng' },
-        { id: 'usage-efficiency', label: 'Hiệu quả sử dụng' },
-        { id: 'tool-report', label: 'Báo cáo sử dụng công cụ' },
-      ],
+      children: [{ id: 'user-list', label: 'Danh sách nhân sự', path: '/user' }],
     },
   ];
+
+  constructor() {
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => this.currentUrl.set(event.urlAfterRedirects));
+  }
 
   toggleCollapsed(): void {
     this.collapsed.update((value) => !value);
@@ -73,8 +69,16 @@ export class AppSidebar {
     return this.expandedIds().has(id);
   }
 
-  selectChild(id: string): void {
-    this.activeChildId.set(id);
+  isActivePath(path?: string): boolean {
+    if (!path) {
+      return false;
+    }
+    const url = this.currentUrl().split('?')[0];
+    return url === path || url.startsWith(`${path}/`);
+  }
+
+  isParentActive(item: SidebarItem): boolean {
+    return !!item.children?.some((child) => this.isActivePath(child.path));
   }
 
   iconSrc(icon: SidebarItem['icon']): string {
@@ -94,10 +98,6 @@ export class AppSidebar {
 
   chevronSrc(id: string): string {
     return this.isExpanded(id) ? 'assets/icons/chevron-up.svg' : 'assets/icons/chevron-down.svg';
-  }
-
-  isParentActive(item: SidebarItem): boolean {
-    return !!item.children?.some((child) => child.id === this.activeChildId());
   }
 
   iconFilter(active: boolean): string {

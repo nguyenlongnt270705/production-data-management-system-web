@@ -30,25 +30,36 @@
   <nav class="flex min-h-0 flex-1 flex-col overflow-auto" aria-label="Menu chính">
     @for (item of items; track item.id) {
       @if (!item.children) {
-        <button
-          type="button"
-          class="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent p-2.5 text-left text-[#39465f]"
+        <a
+          class="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent p-2.5 text-left text-[#39465f] no-underline"
           [class.justify-center]="collapsed()"
           [title]="item.label"
+          [routerLink]="item.path"
         >
-          <span class="inline-flex size-6 shrink-0 items-center justify-center rounded bg-[#dbe0e5]">
+          <span
+            class="inline-flex size-6 shrink-0 items-center justify-center rounded"
+            [class.bg-[#08549e]]="isActivePath(item.path)"
+            [class.bg-[#dbe0e5]]="!isActivePath(item.path)"
+          >
             <img
-              class="block size-3.5 [filter:brightness(0)_saturate(100%)_invert(26%)_sepia(10%)_saturate(1085%)_hue-rotate(182deg)_brightness(93%)_contrast(88%)]"
+              class="block size-3.5"
+              [style.filter]="iconFilter(isActivePath(item.path))"
               [src]="iconSrc(item.icon)"
               alt=""
             />
           </span>
           @if (!collapsed()) {
-            <span class="min-w-0 flex-1 truncate text-sm leading-[19.6px] font-normal text-[#39465f]">
+            <span
+              class="min-w-0 flex-1 truncate text-sm leading-[19.6px]"
+              [class.font-semibold]="isActivePath(item.path)"
+              [class.text-[#08549e]]="isActivePath(item.path)"
+              [class.font-normal]="!isActivePath(item.path)"
+              [class.text-[#39465f]]="!isActivePath(item.path)"
+            >
               {{ item.label }}
             </span>
           }
-        </button>
+        </a>
       } @else {
         <div class="flex w-full flex-col items-end">
           <button
@@ -93,26 +104,25 @@
           @if (!collapsed() && isExpanded(item.id)) {
             <div class="flex w-[239px] max-h-[1000px] flex-col overflow-hidden">
               @for (child of item.children; track child.id) {
-                <button
-                  type="button"
-                  class="relative flex w-full cursor-pointer items-center border-0 bg-transparent p-2.5 text-left"
-                  (click)="selectChild(child.id)"
+                <a
+                  class="relative flex w-full cursor-pointer items-center border-0 bg-transparent p-2.5 text-left no-underline"
+                  [routerLink]="child.path"
                 >
                   <span
                     class="text-sm leading-[19.6px]"
-                    [class.font-semibold]="activeChildId() === child.id"
-                    [class.text-[#08549e]]="activeChildId() === child.id"
-                    [class.font-normal]="activeChildId() !== child.id"
-                    [class.text-[#39465f]]="activeChildId() !== child.id"
+                    [class.font-semibold]="isActivePath(child.path)"
+                    [class.text-[#08549e]]="isActivePath(child.path)"
+                    [class.font-normal]="!isActivePath(child.path)"
+                    [class.text-[#39465f]]="!isActivePath(child.path)"
                   >
                     {{ child.label }}
                   </span>
                   <span
                     class="absolute top-0 bottom-0 left-0 w-[2.5px]"
-                    [class.bg-[#08549e]]="activeChildId() === child.id"
-                    [class.bg-[#dbe0e5]]="activeChildId() !== child.id"
+                    [class.bg-[#08549e]]="isActivePath(child.path)"
+                    [class.bg-[#dbe0e5]]="!isActivePath(child.path)"
                   ></span>
-                </button>
+                </a>
               }
             </div>
           }

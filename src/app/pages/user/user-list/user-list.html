@@ -1,0 +1,164 @@
+<div class="flex h-screen flex-col overflow-hidden bg-slate-50">
+  <app-header />
+  <div class="flex min-h-0 flex-1 overflow-hidden">
+    <app-sidebar />
+    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f4f7fb]">
+      <div
+        class="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-[13px] py-2"
+      >
+        <nav class="flex items-center" aria-label="Breadcrumb">
+          <a
+            routerLink="/home"
+            class="inline-flex size-3 items-center justify-center rounded-[6px] no-underline"
+            aria-label="Trang chủ"
+          >
+            <img
+              class="block size-3 object-contain [filter:brightness(0)_saturate(100%)_invert(46%)_sepia(8%)_saturate(481%)_hue-rotate(169deg)_brightness(94%)_contrast(88%)]"
+              src="assets/icons/home.svg"
+              width="12"
+              height="12"
+              alt=""
+            />
+          </a>
+
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img
+              class="block size-[14px] object-contain"
+              src="assets/icons/breadcrumb-chevron.svg"
+              width="14"
+              height="14"
+              alt=""
+            />
+          </span>
+
+          <span class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f]">
+            Quản lý nhân sự
+          </span>
+
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img
+              class="block size-[14px] object-contain"
+              src="assets/icons/breadcrumb-chevron.svg"
+              width="14"
+              height="14"
+              alt=""
+            />
+          </span>
+
+          <span class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f]">
+            Danh sách
+          </span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-[7px]">
+          <a
+            routerLink="/user/create"
+            class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[11px] py-[5.4px] text-sm text-white no-underline"
+          >
+            Thêm mới
+          </a>
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white"
+          >
+            Import
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white"
+          >
+            Export Excel
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white"
+          >
+            Export QR code
+          </button>
+        </div>
+      </div>
+
+      <div class="flex min-h-0 flex-1 flex-col gap-3 p-3.5">
+        <div
+          class="flex w-full flex-wrap items-end gap-2.5 rounded-[12px] border border-[#cfd6dd] bg-white px-3.5 py-3 shadow-sm"
+        >
+          <label class="flex w-full max-w-[360px] min-w-[240px] flex-col gap-1">
+            <span class="text-xs font-medium text-[#6b7c8f]">Họ tên</span>
+            <div
+              class="flex h-10 overflow-hidden rounded-[8px] border border-[#cfd6dd] focus-within:border-[#08549e]"
+            >
+              <app-input-text
+                class="block min-w-0 flex-1 [&_.kt-form-control]:h-full [&_.kt-form-item]:m-0 [&_.kt-form-item]:h-full [&_.kt-input]:h-full [&_.kt-input]:rounded-none [&_.kt-input]:border-0 [&_.kt-input]:shadow-none [&_.kt-input]:outline-none"
+                placeholder="Nhập họ và tên ..."
+                [ngModel]="searchName()"
+                (ngModelChange)="onSearchNameChange($event)"
+              />
+              <span class="w-px shrink-0 self-stretch bg-[#cfd6dd]" aria-hidden="true"></span>
+              <button
+                type="button"
+                class="inline-flex h-full w-10 shrink-0 cursor-pointer items-center justify-center border-0 bg-[#08549e]"
+                aria-label="Tìm kiếm"
+                (click)="onSearchSubmit()"
+              >
+                <img
+                  class="block size-4 object-contain brightness-0 invert"
+                  src="assets/icons/search.svg"
+                  width="16"
+                  height="16"
+                  alt=""
+                />
+              </button>
+            </div>
+          </label>
+
+          <label class="flex w-[140px] shrink-0 flex-col gap-1">
+            <span class="text-xs font-medium text-[#6b7c8f]">Trạng thái</span>
+            <select
+              class="h-10 w-full rounded-[8px] border border-[#cfd6dd] bg-white px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]"
+              [ngModel]="statusFilter()"
+              (ngModelChange)="onStatusFilterChange($event)"
+              aria-label="Lọc trạng thái"
+            >
+              <option value="ALL">All</option>
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+            </select>
+          </label>
+
+          <label class="flex w-[140px] shrink-0 flex-col gap-1">
+            <span class="text-xs font-medium text-[#6b7c8f]">Vai trò</span>
+            <select
+              class="h-10 w-full rounded-[8px] border border-[#cfd6dd] bg-white px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]"
+              [ngModel]="roleFilter()"
+              (ngModelChange)="onRoleFilterChange($event)"
+              aria-label="Lọc vai trò"
+            >
+              <option value="">All</option>
+              @for (role of roleOptions; track role.value) {
+                <option [value]="role.value">{{ role.label }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <app-data-table
+          tableTitle="Danh sách nhân sự"
+          [columns]="columns"
+          [rows]="rows()"
+          [total]="total()"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [sortField]="sortField()"
+          [sortOrder]="sortOrder()"
+          (pageChange)="onPageChange($event)"
+          (sortChange)="onSortChange($event)"
+          (refresh)="onRefresh()"
+          (deleteSelected)="onDeleteSelected($event)"
+          (rowClick)="onRowClick($event)"
+          (editRow)="onEditRow($event)"
+          (lockRow)="onLockRow($event)"
+        />
+      </div>
+    </main>
+  </div>
+</div>

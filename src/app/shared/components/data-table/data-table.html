@@ -1,0 +1,329 @@
+<div
+  class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[12px] border border-[#cfd6dd] bg-white shadow-sm"
+  (click)="closeMenus()"
+>
+  <div
+    class="flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-[#cfd6dd] px-3.5"
+  >
+    <h2 class="m-0 text-[17px] leading-none font-semibold text-[#08549e]">
+      {{ tableTitle() }}
+    </h2>
+
+    <div class="relative flex items-center gap-2.5">
+      <span class="text-sm text-[#6b7c8f]">Đã chọn: {{ selectedCount() }}</span>
+
+      <button
+        type="button"
+        class="inline-flex size-[34px] cursor-pointer items-center justify-center rounded-[8px] border transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+        [class.border-[#d0d5dd]]="selectedCount() === 0"
+        [class.bg-white]="selectedCount() === 0"
+        [class.text-[#98a2b3]]="selectedCount() === 0"
+        [class.border-[#f04438]]="selectedCount() > 0"
+        [class.bg-[#fef3f2]]="selectedCount() > 0"
+        [class.text-[#f04438]]="selectedCount() > 0"
+        [disabled]="selectedCount() === 0"
+        aria-label="Xóa đã chọn"
+        (click)="$event.stopPropagation(); onDeleteSelected()"
+      >
+        <img
+          class="block size-4 object-contain"
+          [class]="
+            selectedCount() > 0
+              ? 'block size-4 object-contain [filter:brightness(0)_saturate(100%)_invert(36%)_sepia(74%)_saturate(2476%)_hue-rotate(346deg)_brightness(95%)_contrast(93%)]'
+              : 'block size-4 object-contain opacity-70'
+          "
+          src="assets/icons/trash.svg"
+          width="16"
+          height="16"
+          alt=""
+        />
+      </button>
+
+      <span class="mx-0.5 h-8 w-px shrink-0 bg-[#d0d5dd]" aria-hidden="true"></span>
+
+      <button
+        type="button"
+        class="inline-flex size-[34px] cursor-pointer items-center justify-center rounded-[8px] border border-[#08549e] bg-white"
+        aria-label="Ẩn/hiện cột"
+        [attr.aria-expanded]="columnPickerOpen()"
+        (click)="toggleColumnPicker($event)"
+      >
+        <img
+          class="block size-4 object-contain"
+          src="assets/icons/funnel.svg"
+          width="16"
+          height="16"
+          alt=""
+        />
+      </button>
+
+      @if (columnPickerOpen()) {
+        <div
+          class="absolute top-[calc(100%+8px)] right-0 z-20 w-56 rounded-lg border border-[#cfd6dd] bg-white p-2 shadow-lg"
+          (click)="$event.stopPropagation()"
+        >
+          <p class="m-0 mb-2 px-1 text-xs font-semibold text-[#6b7c8f]">Cột hiển thị</p>
+          <div class="flex max-h-64 flex-col gap-1 overflow-auto">
+            @for (column of columns(); track column.key) {
+              <label
+                class="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm text-[#39465f] hover:bg-slate-50"
+              >
+                <input
+                  type="checkbox"
+                  class="size-3.5 accent-[#08549e]"
+                  [checked]="columnVisibility()[column.key] !== false"
+                  [disabled]="column.hideable === false"
+                  (change)="setColumnVisible(column.key, $any($event.target).checked)"
+                />
+                <span>{{ column.header }}</span>
+              </label>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="min-h-0 flex-1 overflow-auto">
+    <table class="w-full min-w-max border-collapse text-left text-sm text-[#39465f]">
+      <thead class="sticky top-0 z-10 bg-[#f8fafc]">
+        <tr class="border-b border-[#cfd6dd]">
+          <th class="w-[50px] px-3.5 py-3.5 font-semibold">
+            <input
+              type="checkbox"
+              class="size-[18px] accent-[#08549e]"
+              [checked]="allVisibleSelected()"
+              [disabled]="rows().length === 0"
+              aria-label="Chọn tất cả"
+              (change)="toggleAllVisible($any($event.target).checked)"
+            />
+          </th>
+          <th class="w-14 px-3.5 py-3.5 font-semibold whitespace-nowrap">
+            <button
+              type="button"
+              class="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-sm font-semibold text-[#39465f]"
+              (click)="onSortStt()"
+            >
+              STT
+              <img
+                class="block size-3.5 object-contain"
+                [class.opacity-35]="!isSorted('id')"
+                [src]="sortIcon('id')"
+                width="14"
+                height="14"
+                alt=""
+              />
+            </button>
+          </th>
+          @for (column of visibleColumns(); track column.key) {
+            <th
+              class="px-3.5 py-3.5 font-semibold whitespace-nowrap"
+              [class]="column.widthClass ?? ''"
+              [class.text-left]="(column.align ?? 'left') === 'left'"
+              [class.text-center]="column.align === 'center'"
+              [class.text-right]="column.align === 'right'"
+            >
+              @if (column.sortable) {
+                <button
+                  type="button"
+                  class="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-sm font-semibold text-[#39465f]"
+                  (click)="onSort(column)"
+                >
+                  {{ column.header }}
+                  <img
+                    class="block size-3.5 object-contain"
+                    [class.opacity-35]="!isSorted(column.sortField ?? column.key)"
+                    [src]="sortIcon(column.sortField ?? column.key)"
+                    width="14"
+                    height="14"
+                    alt=""
+                  />
+                </button>
+              } @else {
+                {{ column.header }}
+              }
+            </th>
+          }
+          @if (showActionColumn()) {
+            <th class="w-[88px] px-3.5 py-3.5 text-center font-semibold whitespace-nowrap">
+              Action
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @if (rows().length === 0) {
+          <tr>
+            <td
+              class="px-3.5 py-8 text-center text-[#6b7c8f]"
+              [attr.colspan]="visibleColumns().length + (showActionColumn() ? 3 : 2)"
+            >
+              Không có dữ liệu
+            </td>
+          </tr>
+        } @else {
+          @for (row of rows(); track rowId(row); let i = $index) {
+            <tr
+              class="cursor-pointer border-b border-slate-100 hover:bg-slate-50"
+              (click)="onRowClick(row)"
+            >
+              <td class="px-3.5 py-3.5" (click)="$event.stopPropagation()">
+                <input
+                  type="checkbox"
+                  class="size-[18px] accent-[#08549e]"
+                  [checked]="isSelected(row)"
+                  (change)="toggleRow(row, $any($event.target).checked)"
+                />
+              </td>
+              <td class="px-3.5 py-3.5 whitespace-nowrap">{{ stt(i) }}</td>
+              @for (column of visibleColumns(); track column.key) {
+                <td
+                  class="px-3.5 py-3.5 whitespace-nowrap"
+                  [class.text-left]="(column.align ?? 'left') === 'left'"
+                  [class.text-center]="column.align === 'center'"
+                  [class.text-right]="column.align === 'right'"
+                >
+                  @if (column.statusPill) {
+                    <span
+                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                      [class.bg-[#ecfdf3]]="isActiveStatus(row)"
+                      [class.text-[#027a48]]="isActiveStatus(row)"
+                      [class.bg-[#fef3f2]]="!isActiveStatus(row)"
+                      [class.text-[#b42318]]="!isActiveStatus(row)"
+                    >
+                      {{ cellValue(row, column.key) }}
+                    </span>
+                  } @else {
+                    {{ cellValue(row, column.key) }}
+                  }
+                </td>
+              }
+              @if (showActionColumn()) {
+                <td class="relative px-3.5 py-3.5 text-center" (click)="$event.stopPropagation()">
+                  <button
+                    type="button"
+                    class="inline-flex size-8 cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent hover:border-[#d0d5dd] hover:bg-white"
+                    aria-label="Thao tác"
+                    [attr.aria-expanded]="openActionRowId() === rowId(row)"
+                    (click)="toggleActionMenu($event, row)"
+                  >
+                    <img
+                      class="block size-4 object-contain"
+                      src="assets/icons/ellipsis-vertical.svg"
+                      width="16"
+                      height="16"
+                      alt=""
+                    />
+                  </button>
+
+                  @if (openActionRowId() === rowId(row)) {
+                    <div
+                      class="absolute top-[calc(100%-8px)] right-3.5 z-20 w-36 overflow-hidden rounded-[8px] border border-[#cfd6dd] bg-white py-1 shadow-lg"
+                      (click)="$event.stopPropagation()"
+                    >
+                      <button
+                        type="button"
+                        class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#39465f] hover:bg-slate-50"
+                        (click)="onEditRow(row)"
+                      >
+                        <img
+                          class="block size-4 object-contain"
+                          src="assets/icons/pencil-line.svg"
+                          width="16"
+                          height="16"
+                          alt=""
+                        />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#39465f] hover:bg-slate-50"
+                        (click)="onLockRow(row)"
+                      >
+                        <img
+                          class="block size-4 object-contain"
+                          [src]="
+                            isActiveStatus(row)
+                              ? 'assets/icons/lock.svg'
+                              : 'assets/icons/lock-open.svg'
+                          "
+                          width="16"
+                          height="16"
+                          alt=""
+                        />
+                        {{ isActiveStatus(row) ? 'Lock' : 'Unlock' }}
+                      </button>
+                    </div>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    class="flex h-[46px] shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#cfd6dd] px-3.5 text-sm text-[#39465f]"
+  >
+    <span>{{ rangeLabel() }}</span>
+
+    <div class="ml-auto flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          class="inline-flex size-7 cursor-pointer items-center justify-center rounded border border-[#cfd6dd] bg-white text-[#08549e] disabled:cursor-not-allowed disabled:opacity-40"
+          [disabled]="page() <= 1"
+          aria-label="Trang trước"
+          (click)="prevPage()"
+        >
+          <svg lucideChevronLeft [size]="16" [strokeWidth]="1.75"></svg>
+        </button>
+        <span class="min-w-10 text-center">{{ page() }}/{{ totalPages() }}</span>
+        <button
+          type="button"
+          class="inline-flex size-7 cursor-pointer items-center justify-center rounded border border-[#cfd6dd] bg-white text-[#08549e] disabled:cursor-not-allowed disabled:opacity-40"
+          [disabled]="page() >= totalPages()"
+          aria-label="Trang sau"
+          (click)="nextPage()"
+        >
+          <svg lucideChevronRight [size]="16" [strokeWidth]="1.75"></svg>
+        </button>
+      </div>
+
+      <label class="flex items-center gap-2">
+        <span>Đi đến</span>
+        <input
+          type="number"
+          min="1"
+          class="h-8 w-12 rounded border border-[#cfd6dd] px-2 text-center outline-none focus:border-[#08549e]"
+          [value]="gotoPageInput()"
+          (change)="onGotoPage($any($event.target).value)"
+        />
+      </label>
+
+      <label class="flex items-center gap-2">
+        <span>Trên 1 trang</span>
+        <select
+          class="h-8 rounded border border-[#cfd6dd] bg-white px-2 outline-none focus:border-[#08549e]"
+          [value]="pageSize()"
+          (change)="onPageSizeChange($any($event.target).value)"
+        >
+          @for (option of pageSizeOptions(); track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </label>
+
+      <button
+        type="button"
+        class="inline-flex size-7 cursor-pointer items-center justify-center rounded border border-[#cfd6dd] bg-white text-[#08549e]"
+        aria-label="Tải lại"
+        (click)="onRefresh()"
+      >
+        <svg lucideRefreshCw [size]="15" [strokeWidth]="1.75"></svg>
+      </button>
+    </div>
+  </div>
+</div>

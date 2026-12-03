@@ -1,7 +1,7 @@
 <header
   class="relative z-30 flex h-[49px] items-center justify-between border-b border-gray-300 bg-white px-7 shadow-md"
 >
-  <a class="flex items-center no-underline" href="/home">
+  <a class="flex items-center no-underline" routerLink="/home">
     <img
       class="block h-[30px] w-[185px] object-contain"
       src="assets/icons/logo.png"
@@ -12,19 +12,77 @@
   </a>
 
   <div class="flex items-center gap-3.5">
-    <button
-      type="button"
-      class="inline-flex size-6 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-[#3568c8]"
-      aria-label="Ứng dụng"
-    >
-      <img
-        class="block size-6 object-contain [filter:brightness(0)_saturate(100%)_invert(36%)_sepia(78%)_saturate(607%)_hue-rotate(190deg)_brightness(93%)_contrast(89%)]"
-        src="assets/icons/grid-3x2.svg"
-        width="24"
-        height="24"
-        alt=""
-      />
-    </button>
+    <div class="relative" (click)="$event.stopPropagation()">
+      <button
+        type="button"
+        class="inline-flex size-6 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-[#3568c8]"
+        aria-label="Ứng dụng"
+        [attr.aria-expanded]="appsOpen()"
+        (click)="toggleApps($event)"
+      >
+        <img
+          class="block size-6 object-contain [filter:brightness(0)_saturate(100%)_invert(36%)_sepia(78%)_saturate(607%)_hue-rotate(190deg)_brightness(93%)_contrast(89%)]"
+          src="assets/icons/grid-3x2.svg"
+          width="24"
+          height="24"
+          alt=""
+        />
+      </button>
+
+      @if (appsOpen()) {
+        <div
+          class="absolute top-[calc(100%+12px)] right-[-8px] z-40 w-[min(715px,calc(100vw-24px))] rounded-[16px] border border-slate-200 bg-[#f5f7fa] p-[18px] pt-11 shadow-[0_12px_40px_rgba(15,45,80,0.16)]"
+          role="menu"
+        >
+          <img
+            class="pointer-events-none absolute top-3.5 right-4 z-10 h-7 w-auto object-contain"
+            src="assets/icons/logo-grid-transparent.png"
+            alt="DAC"
+          />
+
+          <section
+            class="mb-4 rounded-[12px] bg-white p-4 shadow-[0_2px_8px_rgba(57,70,95,0.12)]"
+          >
+            <h3 class="mb-3 text-[15px] font-semibold text-[#6b7c8f]">Nguồn lực</h3>
+            <div class="grid grid-cols-4 gap-4">
+              <button
+                type="button"
+                class="flex cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-1"
+                role="menuitem"
+                (click)="openUser()"
+              >
+                <img
+                  class="mx-auto block size-20 rounded-[8px] bg-white object-contain p-3"
+                  src="assets/icons/machine.png"
+                  alt=""
+                />
+                <span class="text-center text-[13px] leading-snug text-[#475569]">Nhân sự</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="rounded-[12px] bg-white p-4 shadow-[0_2px_8px_rgba(57,70,95,0.12)]">
+            <h3 class="mb-3 text-[15px] font-semibold text-[#6b7c8f]">Hệ thống</h3>
+            <div class="grid grid-cols-4 gap-4">
+              <button
+                type="button"
+                class="flex cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-1"
+                role="menuitem"
+              >
+                <img
+                  class="mx-auto block size-20 rounded-[8px] bg-white object-contain p-3"
+                  src="assets/icons/guide.png"
+                  alt=""
+                />
+                <span class="text-center text-[13px] leading-snug text-[#475569]">
+                  Hướng dẫn sử dụng
+                </span>
+              </button>
+            </div>
+          </section>
+        </div>
+      }
+    </div>
 
     <button
       type="button"

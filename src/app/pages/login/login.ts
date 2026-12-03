@@ -7,6 +7,7 @@ import { isJwtExpired } from '../../core/auth/jwt.util';
 import { readErrorMessage } from '../../core/interceptors/interceptor.util';
 import { AuthService } from '../../core/services/auth.service';
 import { InputText } from '../../shared/components/input-text/input-text';
+import { PasswordRequirements } from '../../shared/components/password-requirements/password-requirements';
 import { ToastService } from '../../shared/components/global-toast/toast.service';
 
 const REMEMBER_ID_KEY = 'login.identifier';
@@ -14,7 +15,7 @@ const REMEMBER_PASSWORD_KEY = 'login.password';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, InputText],
+  imports: [ReactiveFormsModule, InputText, PasswordRequirements],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
