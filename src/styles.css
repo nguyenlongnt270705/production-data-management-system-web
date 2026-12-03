@@ -80,3 +80,52 @@
     color: var(--color-slate-900);
   }
 }
+
+/* ApexCharts tooltip: full card, never clipped mid-box */
+.apexcharts-tooltip {
+  z-index: 80 !important;
+  overflow: visible !important;
+  max-height: none !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.apexcharts-tooltip.apexcharts-active {
+  overflow: visible !important;
+}
+
+.apexcharts-tooltip-hidden {
+  display: none !important;
+}
+
+.apexcharts-tooltip:has(.apexcharts-tooltip-hidden) {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+.apexcharts-xaxistooltip,
+.apexcharts-yaxistooltip {
+  display: none !important;
+}
+
+/* Chart: hover OK, không hiện cursor click / selection / focus ring */
+.apexcharts-canvas,
+.apexcharts-svg,
+.apexcharts-bar-area,
+.apexcharts-series path,
+.apexcharts-series rect {
+  cursor: default !important;
+  outline: none !important;
+}
+
+.apexcharts-canvas:focus,
+.apexcharts-svg:focus,
+.apexcharts-series path:focus,
+.apexcharts-series rect:focus,
+.apexcharts-bar-area:focus {
+  outline: none !important;
+  filter: none !important;
+}

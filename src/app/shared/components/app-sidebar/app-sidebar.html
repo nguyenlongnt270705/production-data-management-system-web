@@ -1,0 +1,123 @@
+<aside
+  class="flex h-full flex-col border-r border-slate-200 bg-white transition-[width] duration-160 ease-in-out"
+  [class.w-16]="collapsed()"
+  [class.w-[252px]]="!collapsed()"
+>
+  <div
+    class="flex h-12 items-center gap-2 border-b border-slate-200 p-3"
+    [class.justify-center]="collapsed()"
+    [class.justify-between]="!collapsed()"
+  >
+    @if (!collapsed()) {
+      <p class="m-0 truncate text-sm leading-[21px] font-semibold text-[#39465f]">{{ title }}</p>
+    }
+    <button
+      type="button"
+      class="inline-flex size-[22px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[#dbe0e5] p-0"
+      [attr.aria-label]="collapsed() ? 'Mở sidebar' : 'Thu gọn sidebar'"
+      (click)="toggleCollapsed()"
+    >
+      <img
+        class="block size-3.5 object-contain [filter:brightness(0)_saturate(100%)_invert(26%)_sepia(10%)_saturate(1085%)_hue-rotate(182deg)_brightness(93%)_contrast(88%)]"
+        [src]="collapseIconSrc()"
+        width="14"
+        height="14"
+        alt=""
+      />
+    </button>
+  </div>
+
+  <nav class="flex min-h-0 flex-1 flex-col overflow-auto" aria-label="Menu chính">
+    @for (item of items; track item.id) {
+      @if (!item.children) {
+        <button
+          type="button"
+          class="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent p-2.5 text-left text-[#39465f]"
+          [class.justify-center]="collapsed()"
+          [title]="item.label"
+        >
+          <span class="inline-flex size-6 shrink-0 items-center justify-center rounded bg-[#dbe0e5]">
+            <img
+              class="block size-3.5 [filter:brightness(0)_saturate(100%)_invert(26%)_sepia(10%)_saturate(1085%)_hue-rotate(182deg)_brightness(93%)_contrast(88%)]"
+              [src]="iconSrc(item.icon)"
+              alt=""
+            />
+          </span>
+          @if (!collapsed()) {
+            <span class="min-w-0 flex-1 truncate text-sm leading-[19.6px] font-normal text-[#39465f]">
+              {{ item.label }}
+            </span>
+          }
+        </button>
+      } @else {
+        <div class="flex w-full flex-col items-end">
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent p-2.5 text-left text-[#39465f]"
+            [class.justify-center]="collapsed()"
+            [title]="item.label"
+            (click)="toggleExpanded(item.id)"
+          >
+            <span
+              class="inline-flex size-6 shrink-0 items-center justify-center rounded"
+              [class.bg-[#08549e]]="isParentActive(item)"
+              [class.bg-[#dbe0e5]]="!isParentActive(item)"
+            >
+              <img
+                class="block size-3.5"
+                [style.filter]="iconFilter(isParentActive(item))"
+                [src]="iconSrc(item.icon)"
+                alt=""
+              />
+            </span>
+            @if (!collapsed()) {
+              <span
+                class="min-w-0 flex-1 truncate text-sm leading-[19.6px]"
+                [class.font-semibold]="isParentActive(item)"
+                [class.text-[#08549e]]="isParentActive(item)"
+                [class.font-normal]="!isParentActive(item)"
+                [class.text-[#39465f]]="!isParentActive(item)"
+              >
+                {{ item.label }}
+              </span>
+              <img
+                class="ml-auto size-3 shrink-0 object-contain [filter:brightness(0)_saturate(100%)_invert(24%)_sepia(84%)_saturate(1456%)_hue-rotate(186deg)_brightness(92%)_contrast(95%)]"
+                [src]="chevronSrc(item.id)"
+                width="12"
+                height="12"
+                alt=""
+              />
+            }
+          </button>
+
+          @if (!collapsed() && isExpanded(item.id)) {
+            <div class="flex w-[239px] max-h-[1000px] flex-col overflow-hidden">
+              @for (child of item.children; track child.id) {
+                <button
+                  type="button"
+                  class="relative flex w-full cursor-pointer items-center border-0 bg-transparent p-2.5 text-left"
+                  (click)="selectChild(child.id)"
+                >
+                  <span
+                    class="text-sm leading-[19.6px]"
+                    [class.font-semibold]="activeChildId() === child.id"
+                    [class.text-[#08549e]]="activeChildId() === child.id"
+                    [class.font-normal]="activeChildId() !== child.id"
+                    [class.text-[#39465f]]="activeChildId() !== child.id"
+                  >
+                    {{ child.label }}
+                  </span>
+                  <span
+                    class="absolute top-0 bottom-0 left-0 w-[2.5px]"
+                    [class.bg-[#08549e]]="activeChildId() === child.id"
+                    [class.bg-[#dbe0e5]]="activeChildId() !== child.id"
+                  ></span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  </nav>
+</aside>

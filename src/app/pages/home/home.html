@@ -1,1 +1,235 @@
-<main class="min-h-screen bg-white"></main>
+<div class="flex h-screen flex-col overflow-hidden bg-slate-50">
+  <app-header />
+  <div class="flex min-h-0 flex-1 overflow-hidden">
+    <app-sidebar />
+    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f4f7fb] p-2">
+      <section
+        class="mb-2 flex shrink-0 flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded border-2 border-[#0b549e] bg-white px-4 py-2.5"
+      >
+        <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-base">
+          <div>
+            <span class="font-semibold text-[#0b549e]">MODEL:</span>
+            <span class="ml-2 text-lg font-bold text-red-600">{{ headerInfo.model }}</span>
+          </div>
+          <div class="rounded border-2 border-[#0b549e] px-3 py-1">
+            <span class="font-semibold text-[#0b549e]">Ngày:</span>
+            <span class="ml-2 text-lg font-bold text-red-600">{{ headerInfo.date }}</span>
+          </div>
+          <div>
+            <span class="font-semibold text-[#0b549e]">LINE:</span>
+            <span class="ml-2 text-lg font-bold text-red-600">{{ headerInfo.line }}</span>
+          </div>
+          <div>
+            <span class="font-semibold text-[#0b549e]">LỆNH SX:</span>
+            <span class="ml-2 text-lg font-bold text-red-600">{{ headerInfo.orderCode }}</span>
+          </div>
+          <div>
+            <span class="font-semibold text-[#0b549e]">MAN/H:</span>
+            <span class="ml-2 text-lg font-bold text-red-600">{{ headerInfo.manH }}</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_170px] gap-3">
+        <!--
+          2 panel liên tục (không tách ô).
+          Cùng header h-6 + grid-rows-3 → 3 trục X bên phải làm chuẩn, trái dóng theo.
+        -->
+        <div class="grid min-h-0 grid-cols-[320px_minmax(0,1fr)_360px] gap-2 overflow-hidden">
+          <!-- Left panel -->
+          <div
+            class="flex min-h-0 flex-col overflow-hidden rounded border border-[#0b549e]/30 bg-white p-1.5"
+          >
+            <div class="flex h-6 shrink-0 items-center justify-between gap-2 px-1">
+              <p class="text-[11px] font-bold tracking-wide text-[#0b549e] uppercase">
+                Tổng sản lượng
+              </p>
+              <div class="flex items-center gap-1.5 text-[9px] text-[#39465F]">
+                <span class="inline-flex items-center gap-1">
+                  <span class="h-2 w-2 rounded-sm bg-[#ED7D31]"></span>Thực tế
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <span class="h-2 w-2 rounded-sm bg-[#4472C4]"></span>Kế hoạch
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <span class="h-2 w-2 rounded-sm bg-[#70AD47]"></span>KH ngày
+                </span>
+              </div>
+            </div>
+            <div class="grid min-h-0 flex-1 grid-rows-3">
+              <app-bar-chart
+                class="min-h-0"
+                chartTitle="ASM"
+                [titleSide]="true"
+                [categories]="volumeCategories"
+                [series]="asmVolume"
+                [colors]="volumeColors"
+                [showYAxisLabels]="false"
+                [showXAxisLabels]="true"
+                [xMax]="asmVolumeXMax"
+                [height]="'100%'"
+              />
+              <app-bar-chart
+                class="min-h-0"
+                chartTitle="TEST ASM"
+                [titleSide]="true"
+                [categories]="volumeCategories"
+                [series]="testAsmVolume"
+                [colors]="volumeColors"
+                [showYAxisLabels]="false"
+                [showXAxisLabels]="true"
+                [xMax]="4000"
+                [height]="'100%'"
+              />
+              <app-bar-chart
+                class="min-h-0"
+                chartTitle="PKG"
+                [titleSide]="true"
+                [categories]="volumeCategories"
+                [series]="pkgVolume"
+                [colors]="volumeColors"
+                [showYAxisLabels]="false"
+                [showXAxisLabels]="true"
+                [xMax]="4000"
+                [height]="'100%'"
+              />
+            </div>
+          </div>
+
+          <!-- Middle panel (chuẩn trục X) -->
+          <div
+            class="flex min-h-0 flex-col overflow-hidden rounded border border-[#0b549e]/30 bg-white p-1.5"
+          >
+            <div class="flex h-6 shrink-0 items-center justify-between gap-2 px-1">
+              <p class="text-[11px] font-bold tracking-wide text-[#0b549e] uppercase">
+                Thống kê sản lượng theo giờ
+              </p>
+              <div class="flex items-center gap-2 text-[9px] text-[#39465F]">
+                <span class="inline-flex items-center gap-1">
+                  <span class="h-2 w-2 rounded-sm bg-[#4472C4]"></span>Kế hoạch
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <span class="h-2 w-2 rounded-sm bg-[#ED7D31]"></span>Thực tế
+                </span>
+              </div>
+            </div>
+            <div class="grid min-h-0 flex-1 grid-rows-3">
+              <app-column-chart
+                class="min-h-0"
+                chartTitle="ASM"
+                [titleSide]="true"
+                [categories]="hourCategories"
+                [series]="asmHourly"
+                [colors]="hourColors"
+                [yMax]="400"
+                [showXAxisLabels]="true"
+                [showYAxisLabels]="true"
+                [height]="'100%'"
+              />
+              <app-column-chart
+                class="min-h-0"
+                chartTitle="TEST ASM"
+                [titleSide]="true"
+                [categories]="hourCategories"
+                [series]="testAsmHourly"
+                [colors]="hourColors"
+                [yMax]="400"
+                [showXAxisLabels]="true"
+                [showYAxisLabels]="true"
+                [height]="'100%'"
+              />
+              <app-column-chart
+                class="min-h-0"
+                chartTitle="PKG"
+                [titleSide]="true"
+                [categories]="hourCategories"
+                [series]="pkgHourly"
+                [colors]="hourColors"
+                [yMax]="400"
+                [showXAxisLabels]="true"
+                [showYAxisLabels]="true"
+                [height]="'100%'"
+              />
+            </div>
+          </div>
+
+          <!-- 4 ô fit khối phải (2×2), không scroll -->
+          <div
+            class="flex min-h-0 overflow-hidden rounded border-2 border-[#0b549e] bg-white p-1"
+          >
+            <div class="grid h-full min-h-0 w-full grid-cols-2 grid-rows-2 gap-1.5">
+              @for (person of staffCards; track person.phone) {
+                <div
+                  class="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto_auto] overflow-hidden rounded border border-[#0b549e]/40 bg-white"
+                >
+                  <div
+                    class="flex items-center justify-center border-b border-[#0b549e]/20 px-1 py-1 text-center text-[18px] leading-tight font-bold tracking-wide text-[#0b549e] uppercase"
+                  >
+                    {{ person.role }}
+                  </div>
+                  <div
+                    [class]="
+                      'flex min-h-0 items-center justify-center text-[10px] font-semibold text-[#39465F] ' +
+                      person.tone
+                    "
+                  >
+                    Ảnh
+                  </div>
+                  <div
+                    class="flex items-center justify-center overflow-hidden border-t border-[#0b549e]/20 px-1 py-0.5 text-center text-[10px] leading-tight font-semibold text-[#111827]"
+                  >
+                    <span class="line-clamp-2">{{ person.name }}</span>
+                  </div>
+                  <div
+                    class="flex items-center justify-center overflow-hidden border-t border-[#0b549e]/20 px-1 py-0.5 text-center text-[10px] leading-tight font-semibold text-[#111827]"
+                  >
+                    <span class="truncate">{{ person.phone }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="grid min-h-0 grid-cols-3 gap-2 overflow-hidden">
+          <div class="min-h-0 overflow-hidden rounded border border-[#0b549e]/30 bg-white p-1.5">
+            <app-bar-chart
+              class="h-full"
+              chartTitle="TOP 5 NHÓM LỖI PCBA"
+              [categories]="pcbaErrorCategories"
+              [series]="pcbaErrorSeries"
+              [colors]="errorColors"
+              [showXAxisLabels]="true"
+              [xMax]="12"
+              [height]="'100%'"
+            />
+          </div>
+          <div class="min-h-0 overflow-hidden rounded border border-[#0b549e]/30 bg-white p-1.5">
+            <app-bar-chart
+              class="h-full"
+              chartTitle="TOP 5 NHÓM LỖI TEST ASM"
+              [categories]="testAsmErrorCategories"
+              [series]="testAsmErrorSeries"
+              [colors]="errorColors"
+              [showXAxisLabels]="true"
+              [xMax]="12"
+              [height]="'100%'"
+            />
+          </div>
+          <div class="min-h-0 overflow-hidden rounded border border-[#0b549e]/30 bg-white p-1.5">
+            <app-bar-chart
+              class="h-full"
+              chartTitle="TOP 5 NHÓM LỖI PKG"
+              [categories]="pkgErrorCategories"
+              [series]="pkgErrorSeries"
+              [colors]="errorColors"
+              [showXAxisLabels]="true"
+              [xMax]="12"
+              [height]="'100%'"
+            />
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

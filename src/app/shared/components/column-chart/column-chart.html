@@ -1,0 +1,37 @@
+<div class="flex h-full min-h-0 w-full">
+  @if (chartTitle() && titleSide()) {
+    <div class="flex w-5 shrink-0 items-center justify-center self-stretch">
+      <span
+        class="-rotate-90 whitespace-nowrap text-[11px] font-bold tracking-wide text-[#0b549e] uppercase"
+      >
+        {{ chartTitle() }}
+      </span>
+    </div>
+  }
+
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+    @if (chartTitle() && !titleSide()) {
+      <h3
+        class="mb-0.5 shrink-0 text-center text-[11px] font-bold tracking-wide text-[#0b549e] uppercase"
+      >
+        {{ chartTitle() }}
+      </h3>
+    }
+    <div class="min-h-0 flex-1 overflow-visible">
+      <apx-chart
+        [series]="$any(chartSeries())"
+        [chart]="chart()"
+        [colors]="colors()"
+        [plotOptions]="plotOptions()"
+        [dataLabels]="dataLabels"
+        [stroke]="stroke"
+        [legend]="legend()"
+        [grid]="grid()"
+        [xaxis]="xaxis()"
+        [yaxis]="yaxis()"
+        [tooltip]="tooltip()"
+        [states]="states"
+      />
+    </div>
+  </div>
+</div>

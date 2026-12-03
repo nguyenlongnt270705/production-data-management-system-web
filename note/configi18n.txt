@@ -1,1 +1,2 @@
 config lazy loading i18n
+responsive
