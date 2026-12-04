@@ -33,6 +33,8 @@ export class DataTable {
   readonly pageSize = input<number>(10);
   readonly pageSizeOptions = input<number[]>([10, 20, 50, 100]);
   readonly showActionColumn = input<boolean>(true);
+  /** `lock` = Sửa + Khóa/Mở khóa (user); `delete` = Sửa + Xóa (role). */
+  readonly rowActions = input<'lock' | 'delete'>('lock');
   readonly sortField = input<string | null>(null);
   readonly sortOrder = input<'ASC' | 'DESC'>('ASC');
 
@@ -43,6 +45,7 @@ export class DataTable {
   readonly rowClick = output<Record<string, unknown>>();
   readonly editRow = output<Record<string, unknown>>();
   readonly lockRow = output<Record<string, unknown>>();
+  readonly deleteRow = output<Record<string, unknown>>();
   readonly refresh = output<void>();
 
   readonly selectedIds = signal<Set<unknown>>(new Set());
@@ -195,6 +198,11 @@ export class DataTable {
   onLockRow(row: Record<string, unknown>): void {
     this.openActionRowId.set(null);
     this.lockRow.emit(row);
+  }
+
+  onDeleteRow(row: Record<string, unknown>): void {
+    this.openActionRowId.set(null);
+    this.deleteRow.emit(row);
   }
 
   onRefresh(): void {

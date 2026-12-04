@@ -7,14 +7,14 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { DatePicker } from 'primeng/datepicker';
-import { finalize } from 'rxjs';
+import { finalize, switchMap } from 'rxjs';
 
 import { PermissionService } from '../../../core/services/permission.service';
 import { RoleService } from '../../../core/services/role.service';
 import { UserService } from '../../../core/services/user.service';
 import { readErrorMessage } from '../../../core/interceptors/interceptor.util';
 import { PermissionDto, RoleDto } from '../../../core/models/role.model';
+import { AppDatePicker } from '../../../shared/components/date-picker/date-picker';
 import { AppHeader } from '../../../shared/components/app-header/app-header';
 import { AppSidebar } from '../../../shared/components/app-sidebar/app-sidebar';
 import { AppFileUpload } from '../../../shared/components/file-upload/file-upload';
@@ -45,7 +45,7 @@ function pastDateValidator(control: AbstractControl): ValidationErrors | null {
     ReactiveFormsModule,
     InputText,
     PasswordRequirements,
-    DatePicker,
+    AppDatePicker,
     AppFileUpload,
   ],
   templateUrl: './user-create.html',
@@ -206,8 +206,9 @@ export class UserCreate implements OnInit {
     const value = this.form.getRawValue();
     const roleId = Number(value.roleId);
     const dateOfBirth = value.dateOfBirth;
-    if (Number.isNaN(roleId) || value.permissionIds.length === 0 || !(dateOfBirth instanceof Date)) {
-      this.toast.warning('Thiếu thông tin', 'Vui lòng điền đủ các trường bắt buộc.');
+    const avatar = this.avatarFile();
+    if (Number.isNaN(roleId) || value.permissionIds.length === 0 || !(dateOfBirth instanceof Date) || !avatar) {
+      this.toast.warning('Thiếu thông tin', 'Vui lòng điền đủ các trường bắt buộc (kể cả ảnh đại diện).');
       return;
     }
 
@@ -227,15 +228,16 @@ export class UserCreate implements OnInit {
         permissionIds: value.permissionIds,
       })
       .pipe(
+        switchMap((user) => this.userService.uploadAvatar(user.id, avatar)),
         finalize(() => {
           this.submitting.set(false);
           this.loading.hide();
         }),
       )
       .subscribe({
-        next: () => {
+        next: (user) => {
           this.toast.success('Thành công', 'Đã tạo người dùng mới.');
-          void this.router.navigateByUrl('/user');
+          void this.router.navigateByUrl(`/user/${user.id}`);
         },
         error: (error: unknown) => {
           this.toast.error('Tạo thất bại', readErrorMessage(error));

@@ -1,5 +1,10 @@
 <div class="rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-4 shadow-sm">
-  <h2 class="m-0 mb-4 text-[16px] font-semibold text-[#08549e]">{{ heading() }}</h2>
+  <h2 class="m-0 mb-4 text-[16px] font-semibold text-[#08549e]">
+    {{ heading() }}
+    @if (required()) {
+      <span class="text-[#f04438]">(*)</span>
+    }
+  </h2>
 
   <p-fileupload
     #uploader
@@ -44,22 +49,32 @@
               />
             </span>
           </button>
-          <div class="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-3 py-1.5 text-sm text-[#39465f]"
-              (click)="cancelConfirmed($event)"
-            >
-              Huỷ
-            </button>
-            <button
-              type="button"
-              class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-3 py-1.5 text-sm text-white"
-              (click)="changeConfirmed($event)"
-            >
-              Đổi ảnh
-            </button>
-          </div>
+          @if (!readonly()) {
+            <div class="flex items-center justify-end gap-2">
+              @if (!required()) {
+                <button
+                  type="button"
+                  class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-3 py-1.5 text-sm text-[#39465f]"
+                  (click)="cancelConfirmed($event)"
+                >
+                  Huỷ
+                </button>
+              }
+              <button
+                type="button"
+                class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-3 py-1.5 text-sm text-white"
+                (click)="changeConfirmed($event)"
+              >
+                Đổi ảnh
+              </button>
+            </div>
+          }
+        </div>
+      } @else if (readonly()) {
+        <div
+          class="flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-[#cfd6dd] p-6"
+        >
+          <p class="m-0 text-sm text-[#6b7c8f]">Chưa có ảnh đại diện</p>
         </div>
       } @else {
         <div
@@ -75,7 +90,7 @@
   </p-fileupload>
 </div>
 
-@if (modalMode() === 'crop' && sourcePreviewUrl()) {
+@if (modalMode() === 'crop' && cropImageUrl()) {
   <div
     class="fixed inset-0 z-[1400] flex items-center justify-center bg-black/45 p-4"
     (click)="cancelCrop()"
@@ -92,9 +107,10 @@
       >
         <img
           class="pointer-events-none absolute inset-0 h-full w-full object-contain"
-          [src]="sourcePreviewUrl()!"
+          [src]="cropImageUrl()!"
           alt="Crop preview"
           (load)="onImageLoaded()"
+          crossorigin="anonymous"
         />
 
         <div
@@ -176,13 +192,15 @@
         >
           Đóng
         </button>
-        <button
-          type="button"
-          class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-3 py-1.5 text-sm text-white"
-          (click)="editBoundBox($event)"
-        >
-          Sửa
-        </button>
+        @if (!readonly()) {
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-3 py-1.5 text-sm text-white"
+            (click)="editBoundBox($event)"
+          >
+            Sửa
+          </button>
+        }
       </div>
     </div>
   </div>

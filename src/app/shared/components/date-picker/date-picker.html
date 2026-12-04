@@ -1,0 +1,35 @@
+<p-datepicker
+  [ngModel]="value()"
+  (ngModelChange)="onModelChange($event)"
+  dateFormat="dd/mm/yy"
+  [placeholder]="placeholder()"
+  [showIcon]="showIcon()"
+  iconDisplay="input"
+  [maxDate]="maxDate() ?? undefined"
+  [minDate]="minDate() ?? undefined"
+  [disabled]="isDisabled()"
+  styleClass="w-full app-date-picker"
+  inputStyleClass="w-full"
+  [class.ng-invalid]="invalid()"
+  [class.ng-dirty]="invalid()"
+>
+  <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
+    <button
+      type="button"
+      class="inline-flex size-8 items-center justify-center border-0 bg-transparent p-0"
+      [class.cursor-pointer]="!isDisabled()"
+      [class.cursor-not-allowed]="isDisabled()"
+      [disabled]="isDisabled()"
+      aria-label="Chọn ngày"
+      (click)="onCalendarIconClick($event, clickCallBack)"
+    >
+      <img
+        class="block size-4 object-contain opacity-70"
+        src="assets/icons/calendar-days.svg"
+        width="16"
+        height="16"
+        alt=""
+      />
+    </button>
+  </ng-template>
+</p-datepicker>

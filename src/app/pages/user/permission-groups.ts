@@ -11,7 +11,7 @@ const PERMISSION_GROUP_ORDER: { key: string; label: string; match: (code: string
   { key: 'role', label: 'Vai trò', match: (code) => code.startsWith('ROLE_') },
   {
     key: 'permission',
-    label: 'Permission',
+    label: 'Quyền',
     match: (code) => code.startsWith('PERMISSION_'),
   },
   {
@@ -21,7 +21,7 @@ const PERMISSION_GROUP_ORDER: { key: string; label: string; match: (code: string
   },
   {
     key: 'session',
-    label: 'Session sản xuất',
+    label: 'Phiên sản xuất',
     match: (code) => code.startsWith('SESSION_'),
   },
 ];

@@ -61,19 +61,13 @@
             type="button"
             class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white"
           >
-            Import
+            Nhập Excel
           </button>
           <button
             type="button"
             class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white"
           >
-            Export Excel
-          </button>
-          <button
-            type="button"
-            class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white"
-          >
-            Export QR code
+            Xuất Excel
           </button>
         </div>
       </div>
@@ -119,9 +113,9 @@
               (ngModelChange)="onStatusFilterChange($event)"
               aria-label="Lọc trạng thái"
             >
-              <option value="ALL">All</option>
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="INACTIVE">INACTIVE</option>
+              <option value="ALL">Tất cả</option>
+              <option value="ACTIVE">Hoạt động</option>
+              <option value="INACTIVE">Ngừng hoạt động</option>
             </select>
           </label>
 
@@ -133,8 +127,8 @@
               (ngModelChange)="onRoleFilterChange($event)"
               aria-label="Lọc vai trò"
             >
-              <option value="">All</option>
-              @for (role of roleOptions; track role.value) {
+              <option value="">Tất cả</option>
+              @for (role of roleOptions(); track role.value) {
                 <option [value]="role.value">{{ role.label }}</option>
               }
             </select>
@@ -150,6 +144,7 @@
           [pageSize]="pageSize()"
           [sortField]="sortField()"
           [sortOrder]="sortOrder()"
+          statusKey="statusCode"
           (pageChange)="onPageChange($event)"
           (sortChange)="onSortChange($event)"
           (refresh)="onRefresh()"

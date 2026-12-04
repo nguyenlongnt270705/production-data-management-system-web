@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, finalize, of, shareReplay, tap } from 'rxjs';
 
 import { Endpoint } from '../api/endpoint';
 import { ApiService } from '../api/api.service';
@@ -10,6 +10,7 @@ import {
   SearchRequest,
   SearchResponse,
   SearchUserFilter,
+  UpdateUserRequest,
   UserDetailDto,
   UserDto,
 } from '../models/user.model';
@@ -17,6 +18,10 @@ import {
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private readonly api = inject(ApiService);
+  /** Chỉ giữ 1 user đang xem — đủ Detail ↔ Edit, không phình theo số user. */
+  private detailCache: UserDetailDto | null = null;
+  private detailInflightId: number | null = null;
+  private detailInflight$: Observable<UserDetailDto> | null = null;
 
   search(request: SearchRequest<SearchUserFilter>): Observable<SearchResponse<UserDto>> {
     const { context } = withHttpErrorSideEffect();
@@ -25,16 +30,82 @@ export class UserService {
 
   create(request: CreateUserRequest): Observable<UserDetailDto> {
     const { context } = withHttpErrorSideEffect();
-    return this.api.post<UserDetailDto>(Endpoint.users.create, request, context);
+    return this.api.post<UserDetailDto>(Endpoint.users.create, request, context).pipe(
+      tap((user) => this.putDetail(user)),
+    );
   }
 
-  getById(id: number): Observable<UserDetailDto> {
+  /** Bản cache hiện tại nếu đúng id (không gọi API). */
+  peekDetail(id: number): UserDetailDto | null {
+    return this.detailCache?.id === id ? this.detailCache : null;
+  }
+
+  getById(id: number, options?: { force?: boolean }): Observable<UserDetailDto> {
+    if (!options?.force) {
+      const cached = this.peekDetail(id);
+      if (cached) {
+        return of(cached);
+      }
+      if (this.detailInflightId === id && this.detailInflight$) {
+        return this.detailInflight$;
+      }
+    }
+
     const { context } = withHttpErrorSideEffect();
-    return this.api.get<UserDetailDto>(Endpoint.users.byId(id), context);
+    const request$ = this.api.get<UserDetailDto>(Endpoint.users.byId(id), context).pipe(
+      tap((user) => this.putDetail(user)),
+      finalize(() => {
+        if (this.detailInflightId === id) {
+          this.detailInflightId = null;
+          this.detailInflight$ = null;
+        }
+      }),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
+    this.detailInflightId = id;
+    this.detailInflight$ = request$;
+    return request$;
+  }
+
+  update(id: number, request: UpdateUserRequest, file?: File | null): Observable<UserDetailDto> {
+    const { context } = withHttpErrorSideEffect();
+    if (file) {
+      const formData = new FormData();
+      formData.append(
+        'data',
+        new Blob([JSON.stringify(request)], { type: 'application/json' }),
+      );
+      formData.append('file', file);
+      return this.api
+        .postFormData<UserDetailDto>(Endpoint.users.update(id), formData, context)
+        .pipe(tap((user) => this.putDetail(user)));
+    }
+    return this.api.post<UserDetailDto>(Endpoint.users.update(id), request, context).pipe(
+      tap((user) => this.putDetail(user)),
+    );
   }
 
   changeStatus(id: number, request: ChangeUserStatusRequest): Observable<UserDto> {
     const { context } = withHttpErrorSideEffect();
-    return this.api.post<UserDto>(Endpoint.users.status(id), request, context);
+    return this.api.post<UserDto>(Endpoint.users.status(id), request, context).pipe(
+      tap(() => {
+        if (this.detailCache?.id === id) {
+          this.detailCache = null;
+        }
+      }),
+    );
+  }
+
+  uploadAvatar(id: number, file: File): Observable<UserDetailDto> {
+    const { context } = withHttpErrorSideEffect();
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.api.postFormData<UserDetailDto>(Endpoint.users.avatar(id), formData, context).pipe(
+      tap((user) => this.putDetail(user)),
+    );
+  }
+
+  private putDetail(user: UserDetailDto): void {
+    this.detailCache = user?.id != null ? user : null;
   }
 }

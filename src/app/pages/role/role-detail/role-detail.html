@@ -1,0 +1,163 @@
+<div class="flex h-screen flex-col overflow-hidden bg-slate-50">
+  <app-header />
+  <div class="flex min-h-0 flex-1 overflow-hidden">
+    <app-sidebar />
+    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f4f7fb]">
+      <div
+        class="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-[13px] py-2"
+      >
+        <nav class="flex items-center" aria-label="Breadcrumb">
+          <a
+            routerLink="/home"
+            class="inline-flex size-3 items-center justify-center rounded-[6px] no-underline"
+            aria-label="Trang chủ"
+          >
+            <img
+              class="block size-3 object-contain [filter:brightness(0)_saturate(100%)_invert(46%)_sepia(8%)_saturate(481%)_hue-rotate(169deg)_brightness(94%)_contrast(88%)]"
+              src="assets/icons/home.svg"
+              width="12"
+              height="12"
+              alt=""
+            />
+          </a>
+
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img
+              class="block size-[14px] object-contain"
+              src="assets/icons/breadcrumb-chevron.svg"
+              width="14"
+              height="14"
+              alt=""
+            />
+          </span>
+
+          <a
+            routerLink="/role"
+            class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f] no-underline"
+          >
+            Danh sách vai trò
+          </a>
+
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img
+              class="block size-[14px] object-contain"
+              src="assets/icons/breadcrumb-chevron.svg"
+              width="14"
+              height="14"
+              alt=""
+            />
+          </span>
+
+          <span class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f]">
+            Chi tiết
+          </span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-[7px]">
+          @if (!systemAdmin()) {
+            <button
+              type="button"
+              class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[11px] py-[5.4px] text-sm text-white"
+              (click)="openEdit()"
+            >
+              Sửa
+            </button>
+          }
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]"
+            (click)="close()"
+          >
+            Đóng
+          </button>
+        </div>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-auto p-3.5">
+        <form
+          class="mx-auto min-w-0 max-w-4xl rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-4 shadow-sm"
+          [formGroup]="form"
+        >
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="m-0 text-[16px] font-semibold text-[#08549e]">Thông tin vai trò</h2>
+            <span
+              class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              [class.bg-[#eff8ff]]="systemAdmin()"
+              [class.text-[#08549e]]="systemAdmin()"
+              [class.bg-[#f2f4f7]]="!systemAdmin()"
+              [class.text-[#344054]]="!systemAdmin()"
+            >
+              {{ systemAdmin() ? 'Hệ thống' : 'Tùy chỉnh' }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="text-sm font-medium text-[#39465f]">
+                Tên vai trò <span class="text-[#f04438]">(*)</span>
+              </span>
+              <app-input-text formControlName="name" placeholder="Tên vai trò" />
+            </label>
+
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="text-sm font-medium text-[#39465f]">Mô tả</span>
+              <app-input-text formControlName="description" placeholder="Mô tả vai trò" />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="text-sm font-medium text-[#39465f]">Người tạo</span>
+              <app-input-text formControlName="createdBy" placeholder="Người tạo" />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="text-sm font-medium text-[#39465f]">Ngày tạo</span>
+              <app-input-text formControlName="createdDate" placeholder="Ngày tạo" />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="text-sm font-medium text-[#39465f]">Người sửa</span>
+              <app-input-text formControlName="modifiedBy" placeholder="Người sửa" />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="text-sm font-medium text-[#39465f]">Ngày sửa</span>
+              <app-input-text formControlName="modifiedDate" placeholder="Ngày sửa" />
+            </label>
+          </div>
+
+          <div class="mt-4 flex flex-col gap-2">
+            <span class="text-sm font-medium text-[#39465f]">
+              Quyền <span class="text-[#f04438]">(*)</span>
+            </span>
+            <div
+              class="flex max-h-[28rem] flex-col gap-4 overflow-auto rounded-[8px] border border-[#cfd6dd] p-3"
+            >
+              @if (permissionGroups().length === 0) {
+                <p class="m-0 text-sm text-[#6b7c8f]">Chưa có quyền được gán</p>
+              } @else {
+                @for (group of permissionGroups(); track group.key) {
+                  <section class="flex flex-col gap-2">
+                    <h3 class="m-0 text-sm font-bold text-[#08549e]">{{ group.label }}</h3>
+                    <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+                      @for (permission of group.items; track permission.id) {
+                        <label class="flex items-center gap-2 text-sm text-[#39465f]">
+                          <input
+                            type="checkbox"
+                            class="size-3.5 accent-[#08549e]"
+                            [checked]="isPermissionSelected(permission.id)"
+                            disabled
+                          />
+                          <span>{{ permission.name }}</span>
+                        </label>
+                      }
+                    </div>
+                  </section>
+                }
+              }
+            </div>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>

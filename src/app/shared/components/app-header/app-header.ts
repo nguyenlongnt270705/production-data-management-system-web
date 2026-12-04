@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LucideCircleUserRound } from '@lucide/angular';
 
@@ -18,11 +18,10 @@ export class AppHeader implements OnInit {
 
   readonly menuOpen = signal(false);
   readonly appsOpen = signal(false);
-  readonly email = signal<string | null>(null);
+  readonly email = computed(() => this.auth.profile()?.email ?? null);
 
   ngOnInit(): void {
-    this.auth.profile().subscribe({
-      next: (profile) => this.email.set(profile.email),
+    this.auth.ensureProfile().subscribe({
       error: () => undefined,
     });
   }

@@ -15,6 +15,10 @@ export interface UserDto {
   dateOfBirth: string | null;
   status: UserStatus;
   roles: UserRoleInfo[];
+  createdBy?: string | null;
+  createdDate?: string | null;
+  modifiedBy?: string | null;
+  modifiedDate?: string | null;
 }
 
 export interface SearchUserFilter {
@@ -62,6 +66,14 @@ export interface CreateUserRequest {
   permissionIds: number[];
 }
 
+export interface UpdateUserRequest {
+  fullName: string;
+  phoneNumber: string | null;
+  address: string | null;
+  dateOfBirth: string | null;
+}
+
 export interface UserDetailDto extends UserDto {
   permissions?: { id: number; code: string; name: string; description: string | null }[];
+  avatarUrl?: string | null;
 }

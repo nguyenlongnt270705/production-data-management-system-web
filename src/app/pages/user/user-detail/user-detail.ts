@@ -1,16 +1,16 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { DatePicker } from 'primeng/datepicker';
 import { finalize } from 'rxjs';
 
-import { PermissionService } from '../../../core/services/permission.service';
-import { RoleService } from '../../../core/services/role.service';
 import { UserService } from '../../../core/services/user.service';
 import { readErrorMessage } from '../../../core/interceptors/interceptor.util';
-import { PermissionDto, RoleDto } from '../../../core/models/role.model';
+import { PermissionDto } from '../../../core/models/role.model';
+import { UserDetailDto } from '../../../core/models/user.model';
+import { AppDatePicker } from '../../../shared/components/date-picker/date-picker';
 import { AppHeader } from '../../../shared/components/app-header/app-header';
 import { AppSidebar } from '../../../shared/components/app-sidebar/app-sidebar';
+import { AppFileUpload } from '../../../shared/components/file-upload/file-upload';
 import { LoadingService } from '../../../shared/components/global-loading-indicator/loading.service';
 import { ToastService } from '../../../shared/components/global-toast/toast.service';
 import { InputText } from '../../../shared/components/input-text/input-text';
@@ -24,7 +24,8 @@ import { groupPermissions } from '../permission-groups';
     RouterLink,
     ReactiveFormsModule,
     InputText,
-    DatePicker,
+    AppDatePicker,
+    AppFileUpload,
   ],
   templateUrl: './user-detail.html',
   host: {
@@ -36,16 +37,13 @@ export class UserDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
-  private readonly roleService = inject(RoleService);
-  private readonly permissionService = inject(PermissionService);
   private readonly loading = inject(LoadingService);
   private readonly toast = inject(ToastService);
 
   readonly userId = signal<number | null>(null);
-  readonly roles = signal<RoleDto[]>([]);
   readonly permissions = signal<PermissionDto[]>([]);
-  readonly selectedPermissionIds = signal<number[]>([]);
   readonly status = signal<string>('');
+  readonly avatarUrl = signal<string | null>(null);
 
   readonly permissionGroups = computed(() => groupPermissions(this.permissions()));
 
@@ -56,7 +54,11 @@ export class UserDetail implements OnInit {
     phoneNumber: this.fb.nonNullable.control({ value: '', disabled: true }),
     address: this.fb.nonNullable.control({ value: '', disabled: true }),
     dateOfBirth: this.fb.control<Date | null>({ value: null, disabled: true }),
-    roleId: this.fb.nonNullable.control({ value: '', disabled: true }),
+    roleName: this.fb.nonNullable.control({ value: '', disabled: true }),
+    createdBy: this.fb.nonNullable.control({ value: '', disabled: true }),
+    createdDate: this.fb.nonNullable.control({ value: '', disabled: true }),
+    modifiedBy: this.fb.nonNullable.control({ value: '', disabled: true }),
+    modifiedDate: this.fb.nonNullable.control({ value: '', disabled: true }),
   });
 
   ngOnInit(): void {
@@ -68,12 +70,7 @@ export class UserDetail implements OnInit {
       return;
     }
     this.userId.set(id);
-    this.loadCatalogs();
     this.loadDetail(id);
-  }
-
-  isPermissionSelected(id: number): boolean {
-    return this.selectedPermissionIds().includes(id);
   }
 
   close(): void {
@@ -81,50 +78,57 @@ export class UserDetail implements OnInit {
   }
 
   openEdit(): void {
-    // Màn edit sẽ làm sau — cùng layout create.
-    this.toast.warning('Thông báo', 'Màn hình sửa sẽ được bổ sung tiếp theo.');
-  }
-
-  private loadCatalogs(): void {
-    this.roleService
-      .search({ pagination: { page: 1, size: 100 } })
-      .subscribe({
-        next: (response) => this.roles.set(response.data ?? []),
-        error: () => this.roles.set([]),
-      });
-
-    this.permissionService
-      .search({ pagination: { page: 1, size: 100 } })
-      .subscribe({
-        next: (response) => this.permissions.set(response.data ?? []),
-        error: () => this.permissions.set([]),
-      });
+    const id = this.userId();
+    if (id == null) {
+      return;
+    }
+    void this.router.navigateByUrl(`/user/${id}/edit`);
   }
 
   private loadDetail(id: number): void {
+    const cached = this.userService.peekDetail(id);
+    if (cached) {
+      this.applyUser(cached);
+      return;
+    }
+
     this.loading.show();
     this.userService
       .getById(id)
       .pipe(finalize(() => this.loading.hide()))
       .subscribe({
-        next: (user) => {
-          this.status.set(user.status ?? '');
-          this.form.patchValue({
-            userCode: user.userCode ?? '',
-            fullName: user.fullName ?? '',
-            email: user.email ?? '',
-            phoneNumber: user.phoneNumber ?? '',
-            address: user.address ?? '',
-            dateOfBirth: this.parseDate(user.dateOfBirth),
-            roleId: user.roles?.[0] ? String(user.roles[0].id) : '',
-          });
-          this.selectedPermissionIds.set((user.permissions ?? []).map((item) => item.id));
-        },
+        next: (user) => this.applyUser(user),
         error: (error: unknown) => {
           this.toast.error('Tải thất bại', readErrorMessage(error));
           void this.router.navigateByUrl('/user');
         },
       });
+  }
+
+  private applyUser(user: UserDetailDto): void {
+    this.status.set(user.status ?? '');
+    this.form.patchValue({
+      userCode: user.userCode ?? '',
+      fullName: user.fullName ?? '',
+      email: user.email ?? '',
+      phoneNumber: user.phoneNumber ?? '',
+      address: user.address ?? '',
+      dateOfBirth: this.parseDate(user.dateOfBirth),
+      roleName: (user.roles ?? []).map((role) => role.name).join(', '),
+      createdBy: user.createdBy ?? '',
+      createdDate: this.formatDateTime(user.createdDate),
+      modifiedBy: user.modifiedBy ?? '',
+      modifiedDate: this.formatDateTime(user.modifiedDate),
+    });
+    this.permissions.set(
+      (user.permissions ?? []).map((item) => ({
+        id: item.id,
+        code: item.code,
+        name: item.name,
+        description: item.description,
+      })),
+    );
+    this.avatarUrl.set(user.avatarUrl ?? null);
   }
 
   private parseDate(value: string | null): Date | null {
@@ -137,5 +141,17 @@ export class UserDetail implements OnInit {
       return Number.isNaN(parsed.getTime()) ? null : parsed;
     }
     return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  }
+
+  private formatDateTime(value: string | null | undefined): string {
+    if (!value) {
+      return '';
+    }
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
   }
 }

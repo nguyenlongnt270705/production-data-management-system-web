@@ -4,6 +4,7 @@ import {
   HostListener,
   OnDestroy,
   ViewChild,
+  effect,
   input,
   output,
   signal,
@@ -38,6 +39,12 @@ export class AppFileUpload implements OnDestroy {
   readonly multiple = input(false);
   readonly hint = input('Ảnh JPG/PNG, tối đa 5 MB');
   readonly emptyLabel = input('Kéo thả hoặc click để chọn');
+  /** URL ảnh đã có (presigned / remote) — hiển thị sẵn. */
+  readonly initialUrl = input<string | null>(null);
+  /** Chỉ xem, không chọn/đổi/xoá. */
+  readonly readonly = input(false);
+  /** Bắt buộc có ảnh — ẩn Huỷ, không cho về trạng thái trống. */
+  readonly required = input(false);
 
   readonly fileChange = output<File | null>();
 
@@ -53,6 +60,29 @@ export class AppFileUpload implements OnDestroy {
   private dragStartY = 0;
   private dragStartBox: CropBox | null = null;
   private hadConfirmedBeforeCrop = false;
+  private syncedInitialUrl: string | null = null;
+
+  constructor() {
+    effect(() => {
+      const url = this.initialUrl();
+      if (url === this.syncedInitialUrl) {
+        return;
+      }
+      this.syncedInitialUrl = url;
+      if (!url) {
+        if (!this.confirmedFile()) {
+          this.clearUrl(this.confirmedPreviewUrl());
+          this.confirmedPreviewUrl.set(null);
+        }
+        return;
+      }
+      if (this.confirmedFile()) {
+        return;
+      }
+      this.clearUrl(this.confirmedPreviewUrl());
+      this.confirmedPreviewUrl.set(url);
+    });
+  }
 
   onSelect(event: FileSelectEvent): void {
     const file = event.files?.[0] ?? null;
@@ -71,6 +101,9 @@ export class AppFileUpload implements OnDestroy {
   }
 
   openChooser(): void {
+    if (this.readonly()) {
+      return;
+    }
     this.uploader?.choose();
   }
 
@@ -87,9 +120,14 @@ export class AppFileUpload implements OnDestroy {
     this.modalMode.set(null);
   }
 
+  /** Ảnh dùng cho crop: ưu tiên bản gốc vừa chọn, không thì ảnh đang hiển thị. */
+  cropImageUrl(): string | null {
+    return this.sourcePreviewUrl() ?? this.confirmedPreviewUrl();
+  }
+
   editBoundBox(event: Event): void {
     event.stopPropagation();
-    if (!this.sourcePreviewUrl()) {
+    if (this.readonly() || !this.cropImageUrl()) {
       return;
     }
     this.hadConfirmedBeforeCrop = !!this.confirmedPreviewUrl();
@@ -118,60 +156,68 @@ export class AppFileUpload implements OnDestroy {
 
   saveCrop(event: Event): void {
     event.stopPropagation();
-    const sourceUrl = this.sourcePreviewUrl();
-    const sourceFile = this.sourceFile();
-    if (!sourceUrl || !sourceFile) {
+    const sourceUrl = this.cropImageUrl();
+    if (!sourceUrl) {
       return;
     }
+    const baseName = (this.sourceFile() ?? this.confirmedFile())?.name ?? 'avatar.jpg';
 
     const stage = this.stageRef?.nativeElement;
     const img = stage?.querySelector('img');
     if (!(img instanceof HTMLImageElement) || !img.naturalWidth || !stage) {
-      this.applyConfirmed(sourceUrl, sourceFile, false);
+      return;
+    }
+
+    const content = this.getContainedImageRect(img, stage.clientWidth, stage.clientHeight);
+    if (!content) {
       return;
     }
 
     const box = this.cropBox();
-    const stageRect = stage.getBoundingClientRect();
-    const imgRect = img.getBoundingClientRect();
-    const scaleX = img.naturalWidth / imgRect.width;
-    const scaleY = img.naturalHeight / imgRect.height;
-
-    const sx = Math.max(0, (box.x - (imgRect.left - stageRect.left)) * scaleX);
-    const sy = Math.max(0, (box.y - (imgRect.top - stageRect.top)) * scaleY);
-    const sw = Math.min(img.naturalWidth - sx, box.size * scaleX);
-    const sh = Math.min(img.naturalHeight - sy, box.size * scaleY);
-
-    const canvas = document.createElement('canvas');
-    const outSize = Math.max(1, Math.round(Math.min(sw, sh)));
-    canvas.width = outSize;
-    canvas.height = outSize;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      this.applyConfirmed(sourceUrl, sourceFile, false);
+    // box nằm trên stage; trừ letterbox của object-contain rồi scale về natural pixels.
+    const sx = this.clamp((box.x - content.offsetX) / content.scale, 0, img.naturalWidth);
+    const sy = this.clamp((box.y - content.offsetY) / content.scale, 0, img.naturalHeight);
+    const side = Math.min(
+      box.size / content.scale,
+      img.naturalWidth - sx,
+      img.naturalHeight - sy,
+    );
+    if (side < 1) {
       return;
     }
 
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outSize, outSize);
+    // Avatar luôn xuất JPEG ≤ 1024px — file upload nhỏ, không phụ thuộc max multipart BE.
+    const edge = Math.min(1024, Math.max(1, Math.round(side)));
+    const canvas = document.createElement('canvas');
+    canvas.width = edge;
+    canvas.height = edge;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return;
+    }
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, edge, edge);
+
     canvas.toBlob(
       (blob) => {
-        if (!blob) {
-          this.applyConfirmed(sourceUrl, sourceFile, false);
+        if (!blob || blob.size > this.maxFileSize()) {
+          this.uploader?.clear();
+          this.modalMode.set(null);
           return;
         }
-        const cropped = new File([blob], sourceFile.name.replace(/\.\w+$/, '') + '-avatar.png', {
-          type: 'image/png',
-        });
-        const croppedUrl = URL.createObjectURL(blob);
-        this.applyConfirmed(croppedUrl, cropped, true);
+        const name = baseName.replace(/\.\w+$/, '') + '-avatar.jpg';
+        const file = new File([blob], name, { type: 'image/jpeg' });
+        this.applyConfirmed(URL.createObjectURL(blob), file, true);
       },
-      'image/png',
-      0.92,
+      'image/jpeg',
+      0.85,
     );
   }
 
   cancelConfirmed(event: Event): void {
     event.stopPropagation();
+    if (this.required()) {
+      return;
+    }
     this.uploader?.clear();
     this.clearUrl(this.sourcePreviewUrl());
     this.clearUrl(this.confirmedPreviewUrl());
@@ -247,17 +293,15 @@ export class AppFileUpload implements OnDestroy {
   }
 
   private resetCropBox(): void {
-    const stage = this.stageRef?.nativeElement;
-    if (!stage) {
+    const bounds = this.getCropBounds();
+    if (!bounds) {
       this.cropBox.set({ x: 40, y: 40, size: 180 });
       return;
     }
-    const width = stage.clientWidth;
-    const height = stage.clientHeight;
-    const size = Math.max(80, Math.floor(Math.min(width, height) * 0.55));
+    const size = Math.max(80, Math.floor(Math.min(bounds.width, bounds.height) * 0.55));
     this.cropBox.set({
-      x: Math.floor((width - size) / 2),
-      y: Math.floor((height - size) / 2),
+      x: Math.floor(bounds.left + (bounds.width - size) / 2),
+      y: Math.floor(bounds.top + (bounds.height - size) / 2),
       size,
     });
   }
@@ -266,23 +310,23 @@ export class AppFileUpload implements OnDestroy {
     if (!this.dragMode || !this.dragStartBox) {
       return;
     }
-    const stage = this.stageRef?.nativeElement;
-    if (!stage) {
+    const bounds = this.getCropBounds();
+    if (!bounds) {
       return;
     }
 
     const point = this.pointFromEvent(event);
     const dx = point.x - this.dragStartX;
     const dy = point.y - this.dragStartY;
-    const maxW = stage.clientWidth;
-    const maxH = stage.clientHeight;
     const minSize = 64;
     const start = this.dragStartBox;
+    const maxX = bounds.left + bounds.width;
+    const maxY = bounds.top + bounds.height;
 
     if (this.dragMode === 'move') {
       this.cropBox.set({
-        x: this.clamp(start.x + dx, 0, maxW - start.size),
-        y: this.clamp(start.y + dy, 0, maxH - start.size),
+        x: this.clamp(start.x + dx, bounds.left, maxX - start.size),
+        y: this.clamp(start.y + dy, bounds.top, maxY - start.size),
         size: start.size,
       });
       return;
@@ -293,12 +337,12 @@ export class AppFileUpload implements OnDestroy {
     let size = start.size;
 
     if (this.dragMode === 'se') {
-      size = this.clamp(start.size + Math.max(dx, dy), minSize, Math.min(maxW - x, maxH - y));
+      size = this.clamp(start.size + Math.max(dx, dy), minSize, Math.min(maxX - x, maxY - y));
     } else if (this.dragMode === 'nw') {
       const nextSize = this.clamp(
         start.size - Math.max(dx, dy),
         minSize,
-        Math.min(start.x + start.size, start.y + start.size),
+        Math.min(start.x + start.size - bounds.left, start.y + start.size - bounds.top),
       );
       x = start.x + start.size - nextSize;
       y = start.y + start.size - nextSize;
@@ -307,7 +351,7 @@ export class AppFileUpload implements OnDestroy {
       const nextSize = this.clamp(
         start.size + Math.max(dx, -dy),
         minSize,
-        Math.min(maxW - start.x, start.y + start.size),
+        Math.min(maxX - start.x, start.y + start.size - bounds.top),
       );
       y = start.y + start.size - nextSize;
       size = nextSize;
@@ -315,17 +359,56 @@ export class AppFileUpload implements OnDestroy {
       const nextSize = this.clamp(
         start.size + Math.max(-dx, dy),
         minSize,
-        Math.min(start.x + start.size, maxH - start.y),
+        Math.min(start.x + start.size - bounds.left, maxY - start.y),
       );
       x = start.x + start.size - nextSize;
       size = nextSize;
     }
 
     this.cropBox.set({
-      x: this.clamp(x, 0, maxW - size),
-      y: this.clamp(y, 0, maxH - size),
+      x: this.clamp(x, bounds.left, maxX - size),
+      y: this.clamp(y, bounds.top, maxY - size),
       size,
     });
+  }
+
+  /** Vùng ảnh thật trên stage (object-contain), không gồm letterbox. */
+  private getCropBounds(): { left: number; top: number; width: number; height: number } | null {
+    const stage = this.stageRef?.nativeElement;
+    const img = stage?.querySelector('img');
+    if (!(img instanceof HTMLImageElement) || !stage || !img.naturalWidth) {
+      return null;
+    }
+    const content = this.getContainedImageRect(img, stage.clientWidth, stage.clientHeight);
+    if (!content) {
+      return null;
+    }
+    return {
+      left: content.offsetX,
+      top: content.offsetY,
+      width: content.displayW,
+      height: content.displayH,
+    };
+  }
+
+  private getContainedImageRect(
+    img: HTMLImageElement,
+    containerW: number,
+    containerH: number,
+  ): { offsetX: number; offsetY: number; displayW: number; displayH: number; scale: number } | null {
+    if (!img.naturalWidth || !img.naturalHeight || containerW <= 0 || containerH <= 0) {
+      return null;
+    }
+    const scale = Math.min(containerW / img.naturalWidth, containerH / img.naturalHeight);
+    const displayW = img.naturalWidth * scale;
+    const displayH = img.naturalHeight * scale;
+    return {
+      offsetX: (containerW - displayW) / 2,
+      offsetY: (containerH - displayH) / 2,
+      displayW,
+      displayH,
+      scale,
+    };
   }
 
   private pointFromEvent(event: MouseEvent | TouchEvent): { x: number; y: number } {
@@ -345,7 +428,7 @@ export class AppFileUpload implements OnDestroy {
   }
 
   private clearUrl(url: string | null | undefined): void {
-    if (url) {
+    if (url?.startsWith('blob:')) {
       URL.revokeObjectURL(url);
     }
   }

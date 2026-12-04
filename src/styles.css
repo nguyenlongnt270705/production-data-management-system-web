@@ -81,12 +81,16 @@
   }
 }
 
-/* User create: PrimeNG DatePicker match form control height */
+/* Shared / user forms: PrimeNG DatePicker match form control height */
+.app-date-picker.p-datepicker,
+.app-date-picker,
 .user-create-datepicker.p-datepicker,
 .user-create-datepicker {
   width: 100%;
 }
 
+.app-date-picker .p-datepicker-input,
+.app-date-picker input,
 .user-create-datepicker .p-datepicker-input,
 .user-create-datepicker input {
   height: 2.5rem;

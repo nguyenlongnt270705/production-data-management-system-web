@@ -158,37 +158,12 @@
                 <span class="text-sm font-medium text-[#39465f]">
                   Ngày sinh <span class="text-[#f04438]">(*)</span>
                 </span>
-                <p-datepicker
+                <app-date-picker
                   formControlName="dateOfBirth"
-                  dateFormat="dd/mm/yy"
                   placeholder="dd/mm/yyyy"
-                  [showIcon]="true"
-                  iconDisplay="input"
                   [maxDate]="today"
-                  styleClass="w-full user-create-datepicker"
-                  inputStyleClass="w-full"
-                  [class.ng-invalid]="
-                    form.controls.dateOfBirth.invalid && form.controls.dateOfBirth.touched
-                  "
-                  [class.ng-dirty]="form.controls.dateOfBirth.touched"
-                >
-                  <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
-                    <button
-                      type="button"
-                      class="inline-flex size-8 cursor-pointer items-center justify-center border-0 bg-transparent p-0"
-                      aria-label="Chọn ngày sinh"
-                      (click)="clickCallBack($event)"
-                    >
-                      <img
-                        class="block size-4 object-contain opacity-70"
-                        src="assets/icons/calendar-days.svg"
-                        width="16"
-                        height="16"
-                        alt=""
-                      />
-                    </button>
-                  </ng-template>
-                </p-datepicker>
+                  [invalid]="form.controls.dateOfBirth.invalid && form.controls.dateOfBirth.touched"
+                />
                 @if (fieldError('dateOfBirth')) {
                   <div class="kt-form-message">{{ fieldError('dateOfBirth') }}</div>
                 }
@@ -263,10 +238,9 @@
           <div class="user-create-layout__avatar">
             <app-file-upload
               heading="Ảnh đại diện"
-              accept="image/*"
-              [maxFileSize]="5000000"
               emptyLabel="Kéo thả hoặc click để chọn"
-              hint="Ảnh JPG/PNG, tối đa 5 MB"
+              hint="Bắt buộc · JPG/PNG, tối đa 5 MB"
+              [required]="true"
               (fileChange)="onAvatarFileChange($event)"
             />
           </div>

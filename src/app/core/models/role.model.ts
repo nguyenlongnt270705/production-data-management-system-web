@@ -3,6 +3,23 @@ export interface RoleDto {
   name: string;
   description: string | null;
   systemAdmin: boolean;
+  createdBy?: string | null;
+  createdDate?: string | null;
+  modifiedBy?: string | null;
+  modifiedDate?: string | null;
+}
+
+export interface SearchRoleFilter {
+  name?: string | null;
+}
+
+export interface CreateRoleRequest {
+  name: string;
+  description: string | null;
+}
+
+export interface AssignPermissionsRequest {
+  permissionIds: number[];
 }
 
 export interface PermissionDto {

@@ -4,7 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 
+import { RoleService } from '../../../core/services/role.service';
 import { UserService } from '../../../core/services/user.service';
+import { readErrorMessage } from '../../../core/interceptors/interceptor.util';
 import { UserDto, UserStatus } from '../../../core/models/user.model';
 import { AppHeader } from '../../../shared/components/app-header/app-header';
 import { AppSidebar } from '../../../shared/components/app-sidebar/app-sidebar';
@@ -15,6 +17,7 @@ import {
   DataTableSortEvent,
 } from '../../../shared/components/data-table/data-table.model';
 import { LoadingService } from '../../../shared/components/global-loading-indicator/loading.service';
+import { ToastService } from '../../../shared/components/global-toast/toast.service';
 import { InputText } from '../../../shared/components/input-text/input-text';
 
 type UserListRow = Record<string, unknown> & {
@@ -25,8 +28,13 @@ type UserListRow = Record<string, unknown> & {
   phoneNumber: string;
   address: string;
   dateOfBirth: string;
-  status: UserStatus;
+  status: string;
+  statusCode: UserStatus;
   roles: string;
+  createdBy: string;
+  createdDate: string;
+  modifiedBy: string;
+  modifiedDate: string;
 };
 
 type StatusFilter = 'ALL' | UserStatus;
@@ -41,34 +49,39 @@ type StatusFilter = 'ALL' | UserStatus;
 })
 export class UserList implements OnInit {
   private readonly userService = inject(UserService);
+  private readonly roleService = inject(RoleService);
   private readonly loadingService = inject(LoadingService);
+  private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchName$ = new Subject<string>();
 
   readonly columns: DataTableColumn[] = [
     { key: 'userCode', header: 'Mã người dùng', sortable: true },
-    { key: 'fullName', header: 'Họ tên' },
+    { key: 'fullName', header: 'Họ tên', sortable: true },
     { key: 'email', header: 'Email' },
     { key: 'phoneNumber', header: 'Số điện thoại' },
     { key: 'address', header: 'Địa chỉ' },
     { key: 'dateOfBirth', header: 'Ngày sinh' },
     { key: 'status', header: 'Trạng thái', statusPill: true },
     { key: 'roles', header: 'Vai trò' },
+    { key: 'createdBy', header: 'Người tạo' },
+    { key: 'createdDate', header: 'Ngày tạo', sortable: true },
+    { key: 'modifiedBy', header: 'Người sửa' },
+    { key: 'modifiedDate', header: 'Ngày sửa', sortable: true },
   ];
 
   readonly rows = signal<UserListRow[]>([]);
   readonly total = signal(0);
   readonly page = signal(1);
   readonly pageSize = signal(10);
-  readonly sortField = signal('userCode');
-  readonly sortOrder = signal<'ASC' | 'DESC'>('ASC');
+  readonly sortField = signal('modifiedDate');
+  readonly sortOrder = signal<'ASC' | 'DESC'>('DESC');
 
   readonly searchName = signal('');
   readonly statusFilter = signal<StatusFilter>('ALL');
   readonly roleFilter = signal<string>('');
-
-  readonly roleOptions: { value: string; label: string }[] = [];
+  readonly roleOptions = signal<{ value: string; label: string }[]>([]);
 
   ngOnInit(): void {
     this.searchName$
@@ -78,6 +91,7 @@ export class UserList implements OnInit {
         this.loadUsers();
       });
 
+    this.loadRoleOptions();
     this.loadUsers();
   }
 
@@ -133,8 +147,11 @@ export class UserList implements OnInit {
   }
 
   onEditRow(row: Record<string, unknown>): void {
-    // Edit form sẽ làm sau — tạm mở detail.
-    this.onRowClick(row);
+    const id = Number(row['id']);
+    if (Number.isNaN(id)) {
+      return;
+    }
+    void this.router.navigateByUrl(`/user/${id}/edit`);
   }
 
   onLockRow(row: Record<string, unknown>): void {
@@ -142,10 +159,39 @@ export class UserList implements OnInit {
     if (Number.isNaN(id)) {
       return;
     }
-    const nextStatus: UserStatus = String(row['status']).toUpperCase() === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    const locking = String(row['statusCode'] ?? row['status']).toUpperCase() === 'ACTIVE';
+    const nextStatus: UserStatus = locking ? 'INACTIVE' : 'ACTIVE';
     this.userService.changeStatus(id, { status: nextStatus }).subscribe({
-      next: () => this.loadUsers(),
+      next: () => {
+        this.toast.success(
+          'Thành công',
+          locking ? 'Đã khóa tài khoản.' : 'Đã mở khóa tài khoản.',
+        );
+        this.loadUsers();
+      },
+      error: (error: unknown) => {
+        this.toast.error('Thao tác thất bại', readErrorMessage(error));
+      },
     });
+  }
+
+  private loadRoleOptions(): void {
+    this.roleService
+      .search({
+        pagination: { page: 1, size: 100 },
+        sort: { field: 'name', order: 'ASC' },
+      })
+      .subscribe({
+        next: (response) => {
+          this.roleOptions.set(
+            (response.data ?? []).map((role) => ({
+              value: String(role.id),
+              label: role.name,
+            })),
+          );
+        },
+        error: () => this.roleOptions.set([]),
+      });
   }
 
   private loadUsers(options?: { withGlobalLoading?: boolean }): void {
@@ -202,8 +248,13 @@ export class UserList implements OnInit {
       phoneNumber: user.phoneNumber ?? '',
       address: user.address ?? '',
       dateOfBirth: this.formatDate(user.dateOfBirth),
-      status: user.status,
+      status: user.status === 'ACTIVE' ? 'Hoạt động' : 'Ngừng hoạt động',
+      statusCode: user.status,
       roles: (user.roles ?? []).map((role) => role.name).join(', '),
+      createdBy: user.createdBy ?? '',
+      createdDate: this.formatDateTime(user.createdDate),
+      modifiedBy: user.modifiedBy ?? '',
+      modifiedDate: this.formatDateTime(user.modifiedDate),
     };
   }
 
@@ -216,5 +267,17 @@ export class UserList implements OnInit {
       return value;
     }
     return `${match[3]}/${match[2]}/${match[1]}`;
+  }
+
+  private formatDateTime(value: string | null | undefined): string {
+    if (!value) {
+      return '';
+    }
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
   }
 }

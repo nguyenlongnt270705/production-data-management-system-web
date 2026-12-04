@@ -1,11 +1,18 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
+
+import {
+  ROLE_PAGE_PERMISSIONS,
+  USER_PAGE_PERMISSIONS,
+} from '../../../core/auth/page-permissions';
+import { AuthService } from '../../../core/services/auth.service';
 
 export type SidebarChild = {
   id: string;
   label: string;
   path: string;
+  permissions: readonly string[];
 };
 
 export type SidebarItem = {
@@ -24,8 +31,9 @@ export type SidebarItem = {
     class: 'block h-full',
   },
 })
-export class AppSidebar {
+export class AppSidebar implements OnInit {
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
 
   readonly collapsed = signal(false);
   readonly currentUrl = signal(this.router.url);
@@ -33,15 +41,49 @@ export class AppSidebar {
 
   readonly title = 'Quản lý nhân sự';
 
-  readonly items: SidebarItem[] = [
+  private readonly allItems: SidebarItem[] = [
     { id: 'home', label: 'Trang chủ', icon: 'home', path: '/home' },
     {
       id: 'user',
       label: 'Quản lý nhân sự',
       icon: 'grid',
-      children: [{ id: 'user-list', label: 'Danh sách nhân sự', path: '/user' }],
+      children: [
+        {
+          id: 'user-list',
+          label: 'Danh sách nhân sự',
+          path: '/user',
+          permissions: USER_PAGE_PERMISSIONS,
+        },
+        {
+          id: 'role-list',
+          label: 'Danh sách vai trò',
+          path: '/role',
+          permissions: ROLE_PAGE_PERMISSIONS,
+        },
+      ],
     },
   ];
+
+  /** Chỉ hiện mục mà user có ít nhất một quyền liên quan. */
+  readonly items = computed(() => {
+    // Đọc profile để recomputed khi ensureProfile xong.
+    this.auth.profile();
+    return this.allItems
+      .map((item) => {
+        if (!item.children) {
+          return item;
+        }
+        const children = item.children.filter((child) =>
+          this.auth.hasAnyPermission(child.permissions),
+        );
+        return { ...item, children };
+      })
+      .filter((item) => !item.children || item.children.length > 0);
+  });
+
+  ngOnInit(): void {
+    this.auth.ensureProfile().subscribe({ error: () => undefined });
+  }
 
   constructor() {
     this.router.events

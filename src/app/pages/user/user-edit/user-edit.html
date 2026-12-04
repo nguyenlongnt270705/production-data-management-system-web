@@ -1,0 +1,218 @@
+<div class="flex h-screen flex-col overflow-hidden bg-slate-50">
+  <app-header />
+  <div class="flex min-h-0 flex-1 overflow-hidden">
+    <app-sidebar />
+    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f4f7fb]">
+      <div
+        class="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-[13px] py-2"
+      >
+        <nav class="flex items-center" aria-label="Breadcrumb">
+          <a
+            routerLink="/home"
+            class="inline-flex size-3 items-center justify-center rounded-[6px] no-underline"
+            aria-label="Trang chủ"
+          >
+            <img
+              class="block size-3 object-contain [filter:brightness(0)_saturate(100%)_invert(46%)_sepia(8%)_saturate(481%)_hue-rotate(169deg)_brightness(94%)_contrast(88%)]"
+              src="assets/icons/home.svg"
+              width="12"
+              height="12"
+              alt=""
+            />
+          </a>
+
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img
+              class="block size-[14px] object-contain"
+              src="assets/icons/breadcrumb-chevron.svg"
+              width="14"
+              height="14"
+              alt=""
+            />
+          </span>
+
+          <a
+            routerLink="/user"
+            class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f] no-underline"
+          >
+            Quản lý nhân sự
+          </a>
+
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img
+              class="block size-[14px] object-contain"
+              src="assets/icons/breadcrumb-chevron.svg"
+              width="14"
+              height="14"
+              alt=""
+            />
+          </span>
+
+          <span class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f]">
+            Chỉnh sửa
+          </span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-[7px]">
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[11px] py-[5.4px] text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+            [disabled]="submitting()"
+            (click)="save()"
+          >
+            Lưu
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]"
+            (click)="close()"
+          >
+            Đóng
+          </button>
+        </div>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-auto p-3.5">
+        <div class="user-create-layout min-w-0">
+          <form
+            class="min-w-0 rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-4 shadow-sm"
+            [formGroup]="form"
+            (ngSubmit)="save()"
+          >
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="m-0 text-[16px] font-semibold text-[#08549e]">Thông tin người dùng</h2>
+              @if (status()) {
+                <span
+                  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                  [class.bg-[#ecfdf3]]="status() === 'ACTIVE'"
+                  [class.text-[#027a48]]="status() === 'ACTIVE'"
+                  [class.bg-[#fef3f2]]="status() !== 'ACTIVE'"
+                  [class.text-[#b42318]]="status() !== 'ACTIVE'"
+                >
+                  {{ status() === 'ACTIVE' ? 'Hoạt động' : 'Ngừng hoạt động' }}
+                </span>
+              }
+            </div>
+
+            <div class="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium text-[#39465f]">
+                  Mã người dùng <span class="text-[#f04438]">(*)</span>
+                </span>
+                <app-input-text formControlName="userCode" placeholder="Mã người dùng" />
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium text-[#39465f]">
+                  Họ tên <span class="text-[#f04438]">(*)</span>
+                </span>
+                <app-input-text
+                  formControlName="fullName"
+                  placeholder="Họ tên"
+                  [invalid]="form.controls.fullName.invalid && form.controls.fullName.touched"
+                  [errorMessage]="fieldError('fullName')"
+                />
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium text-[#39465f]">
+                  Email <span class="text-[#f04438]">(*)</span>
+                </span>
+                <app-input-text type="email" formControlName="email" placeholder="Email" />
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium text-[#39465f]">
+                  Số điện thoại <span class="text-[#f04438]">(*)</span>
+                </span>
+                <app-input-text
+                  formControlName="phoneNumber"
+                  placeholder="Số điện thoại"
+                  [invalid]="form.controls.phoneNumber.invalid && form.controls.phoneNumber.touched"
+                  [errorMessage]="fieldError('phoneNumber')"
+                />
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium text-[#39465f]">Địa chỉ</span>
+                <app-input-text
+                  formControlName="address"
+                  placeholder="Địa chỉ"
+                  [invalid]="form.controls.address.invalid && form.controls.address.touched"
+                  [errorMessage]="fieldError('address')"
+                />
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium text-[#39465f]">
+                  Ngày sinh <span class="text-[#f04438]">(*)</span>
+                </span>
+                <app-date-picker
+                  formControlName="dateOfBirth"
+                  placeholder="dd/mm/yyyy"
+                  [maxDate]="today"
+                  [invalid]="form.controls.dateOfBirth.invalid && form.controls.dateOfBirth.touched"
+                />
+                @if (fieldError('dateOfBirth')) {
+                  <div class="kt-form-message">{{ fieldError('dateOfBirth') }}</div>
+                }
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium text-[#39465f]">
+                  Vai trò <span class="text-[#f04438]">(*)</span>
+                </span>
+                <app-input-text formControlName="roleName" placeholder="Vai trò" />
+              </label>
+            </div>
+
+            <div class="mt-4 flex flex-col gap-2">
+              <span class="text-sm font-medium text-[#39465f]">
+                Quyền <span class="text-[#f04438]">(*)</span>
+              </span>
+              <div
+                class="flex max-h-72 flex-col gap-4 overflow-auto rounded-[8px] border border-[#cfd6dd] p-3"
+              >
+                @if (permissionGroups().length === 0) {
+                  <p class="m-0 text-sm text-[#6b7c8f]">Chưa có dữ liệu quyền</p>
+                } @else {
+                  @for (group of permissionGroups(); track group.key) {
+                    <section class="flex flex-col gap-2">
+                      <h3 class="m-0 text-sm font-bold text-[#08549e]">{{ group.label }}</h3>
+                      <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+                        @for (permission of group.items; track permission.id) {
+                          <label
+                            class="flex cursor-default items-center gap-2 text-sm text-[#39465f]"
+                          >
+                            <input
+                              type="checkbox"
+                              class="size-3.5 accent-[#08549e]"
+                              checked
+                              disabled
+                            />
+                            <span>{{ permission.name }}</span>
+                          </label>
+                        }
+                      </div>
+                    </section>
+                  }
+                }
+              </div>
+            </div>
+          </form>
+
+          <div class="user-create-layout__avatar">
+            <app-file-upload
+              heading="Ảnh đại diện"
+              emptyLabel="Kéo thả hoặc click để chọn"
+              hint="Bắt buộc · JPG/PNG, tối đa 5 MB"
+              [required]="true"
+              [initialUrl]="avatarUrl()"
+              (fileChange)="onAvatarFileChange($event)"
+            />
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

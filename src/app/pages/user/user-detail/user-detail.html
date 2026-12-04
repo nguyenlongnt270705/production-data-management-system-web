@@ -87,7 +87,7 @@
                   [class.bg-[#fef3f2]]="status() !== 'ACTIVE'"
                   [class.text-[#b42318]]="status() !== 'ACTIVE'"
                 >
-                  {{ status() }}
+                  {{ status() === 'ACTIVE' ? 'Hoạt động' : 'Ngừng hoạt động' }}
                 </span>
               }
             </div>
@@ -130,48 +130,34 @@
                 <span class="text-sm font-medium text-[#39465f]">
                   Ngày sinh <span class="text-[#f04438]">(*)</span>
                 </span>
-                <p-datepicker
-                  formControlName="dateOfBirth"
-                  dateFormat="dd/mm/yy"
-                  placeholder="dd/mm/yyyy"
-                  [showIcon]="true"
-                  iconDisplay="input"
-                  [disabled]="true"
-                  styleClass="w-full user-create-datepicker"
-                  inputStyleClass="w-full"
-                >
-                  <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
-                    <button
-                      type="button"
-                      class="inline-flex size-8 cursor-not-allowed items-center justify-center border-0 bg-transparent p-0"
-                      disabled
-                      aria-label="Ngày sinh"
-                    >
-                      <img
-                        class="block size-4 object-contain opacity-70"
-                        src="assets/icons/calendar-days.svg"
-                        width="16"
-                        height="16"
-                        alt=""
-                      />
-                    </button>
-                  </ng-template>
-                </p-datepicker>
+                <app-date-picker formControlName="dateOfBirth" placeholder="dd/mm/yyyy" />
               </label>
 
               <label class="flex flex-col gap-1">
                 <span class="text-sm font-medium text-[#39465f]">
                   Vai trò <span class="text-[#f04438]">(*)</span>
                 </span>
-                <select
-                  class="h-10 rounded-[8px] border border-[#cfd6dd] bg-[#f8fafc] px-3 text-sm text-[#39465f]"
-                  formControlName="roleId"
-                >
-                  <option value="">Chọn vai trò</option>
-                  @for (role of roles(); track role.id) {
-                    <option [value]="role.id">{{ role.name }}</option>
-                  }
-                </select>
+                <app-input-text formControlName="roleName" placeholder="Vai trò" />
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium text-[#39465f]">Người tạo</span>
+                <app-input-text formControlName="createdBy" placeholder="Người tạo" />
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium text-[#39465f]">Ngày tạo</span>
+                <app-input-text formControlName="createdDate" placeholder="Ngày tạo" />
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium text-[#39465f]">Người sửa</span>
+                <app-input-text formControlName="modifiedBy" placeholder="Người sửa" />
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-sm font-medium text-[#39465f]">Ngày sửa</span>
+                <app-input-text formControlName="modifiedDate" placeholder="Ngày sửa" />
               </label>
             </div>
 
@@ -196,7 +182,7 @@
                             <input
                               type="checkbox"
                               class="size-3.5 accent-[#08549e]"
-                              [checked]="isPermissionSelected(permission.id)"
+                              checked
                               disabled
                             />
                             <span>{{ permission.name }}</span>
@@ -211,14 +197,11 @@
           </form>
 
           <div class="user-create-layout__avatar">
-            <div class="rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-4 shadow-sm">
-              <h2 class="m-0 mb-4 text-[16px] font-semibold text-[#08549e]">Ảnh đại diện</h2>
-              <div
-                class="flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-[#cfd6dd] p-6"
-              >
-                <p class="m-0 text-sm text-[#6b7c8f]">Chưa có ảnh đại diện</p>
-              </div>
-            </div>
+            <app-file-upload
+              heading="Ảnh đại diện"
+              [initialUrl]="avatarUrl()"
+              [readonly]="true"
+            />
           </div>
         </div>
       </div>

@@ -146,7 +146,7 @@
           }
           @if (showActionColumn()) {
             <th class="w-[88px] px-3.5 py-3.5 text-center font-semibold whitespace-nowrap">
-              Action
+              Thao tác
             </th>
           }
         </tr>
@@ -233,26 +233,43 @@
                           height="16"
                           alt=""
                         />
-                        Edit
+                        Sửa
                       </button>
-                      <button
-                        type="button"
-                        class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#39465f] hover:bg-slate-50"
-                        (click)="onLockRow(row)"
-                      >
-                        <img
-                          class="block size-4 object-contain"
-                          [src]="
-                            isActiveStatus(row)
-                              ? 'assets/icons/lock.svg'
-                              : 'assets/icons/lock-open.svg'
-                          "
-                          width="16"
-                          height="16"
-                          alt=""
-                        />
-                        {{ isActiveStatus(row) ? 'Lock' : 'Unlock' }}
-                      </button>
+                      @if (rowActions() === 'lock') {
+                        <button
+                          type="button"
+                          class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#39465f] hover:bg-slate-50"
+                          (click)="onLockRow(row)"
+                        >
+                          <img
+                            class="block size-4 object-contain"
+                            [src]="
+                              isActiveStatus(row)
+                                ? 'assets/icons/lock.svg'
+                                : 'assets/icons/lock-open.svg'
+                            "
+                            width="16"
+                            height="16"
+                            alt=""
+                          />
+                          {{ isActiveStatus(row) ? 'Khóa' : 'Mở khóa' }}
+                        </button>
+                      } @else {
+                        <button
+                          type="button"
+                          class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#b42318] hover:bg-slate-50"
+                          (click)="onDeleteRow(row)"
+                        >
+                          <img
+                            class="block size-4 object-contain [filter:brightness(0)_saturate(100%)_invert(36%)_sepia(74%)_saturate(2476%)_hue-rotate(346deg)_brightness(95%)_contrast(93%)]"
+                            src="assets/icons/trash.svg"
+                            width="16"
+                            height="16"
+                            alt=""
+                          />
+                          Xóa
+                        </button>
+                      }
                     </div>
                   }
                 </td>
