@@ -63,6 +63,7 @@ export class RoleList implements OnInit {
   readonly sortField = signal('modifiedDate');
   readonly sortOrder = signal<'ASC' | 'DESC'>('DESC');
   readonly searchName = signal('');
+  readonly selectionReset = signal(0);
 
   ngOnInit(): void {
     this.searchName$
@@ -102,8 +103,26 @@ export class RoleList implements OnInit {
     this.loadRoles({ withGlobalLoading: true });
   }
 
-  onDeleteSelected(_ids: unknown[]): void {
-    // Xóa hàng loạt gắn sau — chỉ giữ UI.
+  onDeleteSelected(ids: unknown[]): void {
+    const roleIds = ids
+      .map((id) => Number(id))
+      .filter((id) => !Number.isNaN(id));
+    if (roleIds.length === 0) {
+      return;
+    }
+    if (!window.confirm(`Xóa ${roleIds.length} vai trò đã chọn?`)) {
+      return;
+    }
+    this.roleService.deleteMany(roleIds).subscribe({
+      next: () => {
+        this.toast.success('Thành công', `Đã xóa ${roleIds.length} vai trò.`);
+        this.selectionReset.update((value) => value + 1);
+        this.loadRoles();
+      },
+      error: (error: unknown) => {
+        this.toast.error('Xóa thất bại', readErrorMessage(error));
+      },
+    });
   }
 
   onRowClick(row: Record<string, unknown>): void {

@@ -37,6 +37,8 @@ export class DataTable {
   readonly rowActions = input<'lock' | 'delete'>('lock');
   readonly sortField = input<string | null>(null);
   readonly sortOrder = input<'ASC' | 'DESC'>('ASC');
+  /** Tăng giá trị để xóa selection (sau xóa hàng loạt). */
+  readonly selectionReset = input(0);
 
   readonly selectionChange = output<unknown[]>();
   readonly pageChange = output<DataTablePageEvent>();
@@ -98,6 +100,11 @@ export class DataTable {
 
     effect(() => {
       this.gotoPageInput.set(String(this.page()));
+    });
+
+    effect(() => {
+      this.selectionReset();
+      this.selectedIds.set(new Set());
     });
   }
 

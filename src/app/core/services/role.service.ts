@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable, concatMap, from, last, map, of } from 'rxjs';
 import { finalize, shareReplay, tap } from 'rxjs';
 
 import { Endpoint } from '../api/endpoint';
@@ -89,6 +89,19 @@ export class RoleService {
           this.detailCache = null;
         }
       }),
+    );
+  }
+
+  /** Gọi lần lượt DELETE /{id} cho từng id đã chọn. */
+  deleteMany(ids: number[]): Observable<void> {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) {
+      return of(undefined);
+    }
+    return from(unique).pipe(
+      concatMap((id) => this.delete(id)),
+      last(),
+      map(() => undefined),
     );
   }
 

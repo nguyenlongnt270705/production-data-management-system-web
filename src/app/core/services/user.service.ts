@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, finalize, of, shareReplay, tap } from 'rxjs';
+import { Observable, concatMap, finalize, from, last, map, of, shareReplay, tap } from 'rxjs';
 
 import { Endpoint } from '../api/endpoint';
 import { ApiService } from '../api/api.service';
@@ -93,6 +93,30 @@ export class UserService {
           this.detailCache = null;
         }
       }),
+    );
+  }
+
+  delete(id: number): Observable<void> {
+    const { context } = withHttpErrorSideEffect();
+    return this.api.delete<void>(Endpoint.users.delete(id), context).pipe(
+      tap(() => {
+        if (this.detailCache?.id === id) {
+          this.detailCache = null;
+        }
+      }),
+    );
+  }
+
+  /** Gọi lần lượt DELETE /{id} cho từng id đã chọn. */
+  deleteMany(ids: number[]): Observable<void> {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) {
+      return of(undefined);
+    }
+    return from(unique).pipe(
+      concatMap((id) => this.delete(id)),
+      last(),
+      map(() => undefined),
     );
   }
 

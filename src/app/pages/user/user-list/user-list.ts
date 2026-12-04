@@ -82,6 +82,7 @@ export class UserList implements OnInit {
   readonly statusFilter = signal<StatusFilter>('ALL');
   readonly roleFilter = signal<string>('');
   readonly roleOptions = signal<{ value: string; label: string }[]>([]);
+  readonly selectionReset = signal(0);
 
   ngOnInit(): void {
     this.searchName$
@@ -134,8 +135,26 @@ export class UserList implements OnInit {
     this.loadUsers({ withGlobalLoading: true });
   }
 
-  onDeleteSelected(_ids: unknown[]): void {
-    // Delete API chưa sẵn sàng — chỉ giữ UI.
+  onDeleteSelected(ids: unknown[]): void {
+    const userIds = ids
+      .map((id) => Number(id))
+      .filter((id) => !Number.isNaN(id));
+    if (userIds.length === 0) {
+      return;
+    }
+    if (!window.confirm(`Xóa ${userIds.length} người dùng đã chọn?`)) {
+      return;
+    }
+    this.userService.deleteMany(userIds).subscribe({
+      next: () => {
+        this.toast.success('Thành công', `Đã xóa ${userIds.length} người dùng.`);
+        this.selectionReset.update((value) => value + 1);
+        this.loadUsers();
+      },
+      error: (error: unknown) => {
+        this.toast.error('Xóa thất bại', readErrorMessage(error));
+      },
+    });
   }
 
   onRowClick(row: Record<string, unknown>): void {

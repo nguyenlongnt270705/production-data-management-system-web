@@ -5,6 +5,7 @@ export const USER_PAGE_PERMISSIONS = [
   'USER_UPDATE',
   'USER_CHANGE_STATUS',
   'USER_ASSIGN_ROLE',
+  'USER_DELETE',
 ] as const;
 
 export const ROLE_PAGE_PERMISSIONS = [

@@ -11,6 +11,7 @@ export const Endpoint = {
     create: '/api/users/create',
     byId: (id: number) => `/api/users/${id}`,
     update: (id: number) => `/api/users/${id}`,
+    delete: (id: number) => `/api/users/${id}`,
     status: (id: number) => `/api/users/${id}/status`,
     assignRolePermission: (id: number) => `/api/users/${id}/assign-role-permission`,
     resetPassword: (id: number) => `/api/users/${id}/reset-password`,
