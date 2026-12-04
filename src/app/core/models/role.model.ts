@@ -27,6 +27,21 @@ export interface PermissionDto {
   code: string;
   name: string;
   description: string | null;
+  createdBy?: string | null;
+  createdDate?: string | null;
+  modifiedBy?: string | null;
+  modifiedDate?: string | null;
+}
+
+export interface SearchPermissionFilter {
+  code?: string | null;
+  name?: string | null;
+}
+
+export interface PermissionRequest {
+  code: string;
+  name: string;
+  description: string | null;
 }
 
 export interface RoleDetailDto extends RoleDto {

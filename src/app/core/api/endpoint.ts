@@ -27,6 +27,10 @@ export const Endpoint = {
   },
   permissions: {
     search: '/api/permissions/search',
+    create: '/api/permissions/create',
+    byId: (id: number) => `/api/permissions/${id}`,
+    update: (id: number) => `/api/permissions/${id}`,
+    delete: (id: number) => `/api/permissions/${id}`,
   },
   apiRules: {
     search: '/api/api-rules/search',

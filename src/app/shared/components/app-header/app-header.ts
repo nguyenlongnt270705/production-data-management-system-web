@@ -43,6 +43,11 @@ export class AppHeader implements OnInit {
     void this.router.navigateByUrl('/user');
   }
 
+  openPermission(): void {
+    this.appsOpen.set(false);
+    void this.router.navigateByUrl('/role');
+  }
+
   logout(): void {
     this.menuOpen.set(false);
     this.appsOpen.set(false);

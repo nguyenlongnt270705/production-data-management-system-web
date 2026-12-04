@@ -1,10 +1,19 @@
 import { Routes } from '@angular/router';
 
-import { ROLE_PAGE_PERMISSIONS, USER_PAGE_PERMISSIONS } from './core/auth/page-permissions';
+import {
+  API_RULE_PAGE_PERMISSIONS,
+  PERMISSION_PAGE_PERMISSIONS,
+  ROLE_PAGE_PERMISSIONS,
+  USER_PAGE_PERMISSIONS,
+} from './core/auth/page-permissions';
 import { authGuard } from './core/guards/auth.guard';
 import { permissionGuard } from './core/guards/permission.guard';
+import { ApiRuleList } from './pages/api-rule/api-rule-list/api-rule-list';
 import { Home } from './pages/home/home';
 import { Login } from './pages/login/login';
+import { PermissionCreate } from './pages/permission/permission-create/permission-create';
+import { PermissionEdit } from './pages/permission/permission-edit/permission-edit';
+import { PermissionList } from './pages/permission/permission-list/permission-list';
 import { RoleCreate } from './pages/role/role-create/role-create';
 import { RoleDetail } from './pages/role/role-detail/role-detail';
 import { RoleEdit } from './pages/role/role-edit/role-edit';
@@ -65,6 +74,30 @@ export const routes: Routes = [
     component: RoleList,
     canActivate: [authGuard, permissionGuard],
     data: { permissions: [...ROLE_PAGE_PERMISSIONS] },
+  },
+  {
+    path: 'permission/create',
+    component: PermissionCreate,
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: [...PERMISSION_PAGE_PERMISSIONS] },
+  },
+  {
+    path: 'permission/:id/edit',
+    component: PermissionEdit,
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: [...PERMISSION_PAGE_PERMISSIONS] },
+  },
+  {
+    path: 'permission',
+    component: PermissionList,
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: [...PERMISSION_PAGE_PERMISSIONS] },
+  },
+  {
+    path: 'api-rule',
+    component: ApiRuleList,
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: [...API_RULE_PAGE_PERMISSIONS] },
   },
   { path: '**', redirectTo: 'login' },
 ];

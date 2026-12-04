@@ -3,6 +3,8 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 
 import {
+  API_RULE_PAGE_PERMISSIONS,
+  PERMISSION_PAGE_PERMISSIONS,
   ROLE_PAGE_PERMISSIONS,
   USER_PAGE_PERMISSIONS,
 } from '../../../core/auth/page-permissions';
@@ -37,9 +39,9 @@ export class AppSidebar implements OnInit {
 
   readonly collapsed = signal(false);
   readonly currentUrl = signal(this.router.url);
-  readonly expandedIds = signal<Set<string>>(new Set(['user']));
+  readonly expandedIds = signal<Set<string>>(new Set(['user', 'access']));
 
-  readonly title = 'Quản lý nhân sự';
+  readonly title = 'Quản lý hệ thống';
 
   private readonly allItems: SidebarItem[] = [
     { id: 'home', label: 'Trang chủ', icon: 'home', path: '/home' },
@@ -54,11 +56,30 @@ export class AppSidebar implements OnInit {
           path: '/user',
           permissions: USER_PAGE_PERMISSIONS,
         },
+      ],
+    },
+    {
+      id: 'access',
+      label: 'Phân quyền',
+      icon: 'chart',
+      children: [
         {
           id: 'role-list',
           label: 'Danh sách vai trò',
           path: '/role',
           permissions: ROLE_PAGE_PERMISSIONS,
+        },
+        {
+          id: 'permission-list',
+          label: 'Danh sách quyền',
+          path: '/permission',
+          permissions: PERMISSION_PAGE_PERMISSIONS,
+        },
+        {
+          id: 'api-rule-list',
+          label: 'Cấu hình API',
+          path: '/api-rule',
+          permissions: API_RULE_PAGE_PERMISSIONS,
         },
       ],
     },

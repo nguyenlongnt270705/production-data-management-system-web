@@ -44,10 +44,10 @@
             class="mb-4 rounded-[12px] bg-white p-4 shadow-[0_2px_8px_rgba(57,70,95,0.12)]"
           >
             <h3 class="mb-3 text-[15px] font-semibold text-[#6b7c8f]">Nguồn lực</h3>
-            <div class="grid grid-cols-4 gap-4">
+            <div class="flex flex-wrap gap-3">
               <button
                 type="button"
-                class="flex cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-1"
+                class="flex w-[96px] cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-1"
                 role="menuitem"
                 (click)="openUser()"
               >
@@ -58,15 +58,28 @@
                 />
                 <span class="text-center text-[13px] leading-snug text-[#475569]">Nhân sự</span>
               </button>
+              <button
+                type="button"
+                class="flex w-[96px] cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-1"
+                role="menuitem"
+                (click)="openPermission()"
+              >
+                <img
+                  class="mx-auto block size-20 rounded-[8px] border border-[#d0d5dd] bg-white object-contain p-1.5"
+                  src="assets/icons/machine.png"
+                  alt=""
+                />
+                <span class="text-center text-[13px] leading-snug text-[#475569]">Phân quyền</span>
+              </button>
             </div>
           </section>
 
           <section class="rounded-[12px] bg-white p-4 shadow-[0_2px_8px_rgba(57,70,95,0.12)]">
             <h3 class="mb-3 text-[15px] font-semibold text-[#6b7c8f]">Hệ thống</h3>
-            <div class="grid grid-cols-4 gap-4">
+            <div class="flex flex-wrap gap-3">
               <button
                 type="button"
-                class="flex cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-1"
+                class="flex w-[96px] cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-1"
                 role="menuitem"
               >
                 <img

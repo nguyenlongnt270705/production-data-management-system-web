@@ -1,0 +1,128 @@
+<div class="flex h-screen flex-col overflow-hidden bg-slate-50">
+  <app-header />
+  <div class="flex min-h-0 flex-1 overflow-hidden">
+    <app-sidebar />
+    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f4f7fb]">
+      <div
+        class="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-[13px] py-2"
+      >
+        <nav class="flex items-center" aria-label="Breadcrumb">
+          <a
+            routerLink="/home"
+            class="inline-flex size-3 items-center justify-center rounded-[6px] no-underline"
+            aria-label="Trang chủ"
+          >
+            <img
+              class="block size-3 object-contain [filter:brightness(0)_saturate(100%)_invert(46%)_sepia(8%)_saturate(481%)_hue-rotate(169deg)_brightness(94%)_contrast(88%)]"
+              src="assets/icons/home.svg"
+              width="12"
+              height="12"
+              alt=""
+            />
+          </a>
+
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img
+              class="block size-[14px] object-contain"
+              src="assets/icons/breadcrumb-chevron.svg"
+              width="14"
+              height="14"
+              alt=""
+            />
+          </span>
+
+          <a
+            routerLink="/permission"
+            class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f] no-underline"
+          >
+            Danh sách quyền
+          </a>
+
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img
+              class="block size-[14px] object-contain"
+              src="assets/icons/breadcrumb-chevron.svg"
+              width="14"
+              height="14"
+              alt=""
+            />
+          </span>
+
+          <span class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f]">
+            Thêm mới
+          </span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-[7px]">
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[11px] py-[5.4px] text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+            [disabled]="submitting()"
+            (click)="save()"
+          >
+            Lưu
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]"
+            (click)="close()"
+          >
+            Đóng
+          </button>
+        </div>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-auto p-3.5">
+        <form
+          class="mx-auto min-w-0 max-w-4xl rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-4 shadow-sm"
+          [formGroup]="form"
+          (ngSubmit)="save()"
+        >
+          <h2 class="m-0 mb-4 text-[16px] font-semibold text-[#08549e]">Thông tin quyền</h2>
+
+          <div class="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="text-sm font-medium text-[#39465f]">
+                Mã quyền <span class="text-[#f04438]">(*)</span>
+              </span>
+              <app-input-text
+                formControlName="code"
+                placeholder="Ví dụ: ORDER_VIEW"
+                [invalid]="form.controls.code.invalid && form.controls.code.touched"
+              />
+              @if (fieldError('code')) {
+                <div class="kt-form-message">{{ fieldError('code') }}</div>
+              }
+            </label>
+
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="text-sm font-medium text-[#39465f]">
+                Tên quyền <span class="text-[#f04438]">(*)</span>
+              </span>
+              <app-input-text
+                formControlName="name"
+                placeholder="Ví dụ: Xem đơn hàng"
+                [invalid]="form.controls.name.invalid && form.controls.name.touched"
+              />
+              @if (fieldError('name')) {
+                <div class="kt-form-message">{{ fieldError('name') }}</div>
+              }
+            </label>
+
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="text-sm font-medium text-[#39465f]">Mô tả</span>
+              <app-input-text
+                formControlName="description"
+                placeholder="Mô tả quyền"
+                [invalid]="form.controls.description.invalid && form.controls.description.touched"
+              />
+              @if (fieldError('description')) {
+                <div class="kt-form-message">{{ fieldError('description') }}</div>
+              }
+            </label>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
