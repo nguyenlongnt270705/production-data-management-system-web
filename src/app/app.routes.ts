@@ -8,6 +8,7 @@ import {
 } from './core/auth/page-permissions';
 import { authGuard } from './core/guards/auth.guard';
 import { permissionGuard } from './core/guards/permission.guard';
+import { ApiRuleCreate } from './pages/api-rule/api-rule-create/api-rule-create';
 import { ApiRuleList } from './pages/api-rule/api-rule-list/api-rule-list';
 import { Home } from './pages/home/home';
 import { Login } from './pages/login/login';
@@ -92,6 +93,12 @@ export const routes: Routes = [
     component: PermissionList,
     canActivate: [authGuard, permissionGuard],
     data: { permissions: [...PERMISSION_PAGE_PERMISSIONS] },
+  },
+  {
+    path: 'api-rule/create',
+    component: ApiRuleCreate,
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: [...API_RULE_PAGE_PERMISSIONS] },
   },
   {
     path: 'api-rule',

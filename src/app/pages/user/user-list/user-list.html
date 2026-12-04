@@ -65,7 +65,9 @@
           </button>
           <button
             type="button"
-            class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white"
+            class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+            [disabled]="exporting()"
+            (click)="onExportExcel()"
           >
             Xuất Excel
           </button>
@@ -149,6 +151,7 @@
           (pageChange)="onPageChange($event)"
           (sortChange)="onSortChange($event)"
           (refresh)="onRefresh()"
+          (selectionChange)="onSelectionChange($event)"
           (deleteSelected)="onDeleteSelected($event)"
           (rowClick)="onRowClick($event)"
           (editRow)="onEditRow($event)"

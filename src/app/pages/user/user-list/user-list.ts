@@ -83,6 +83,8 @@ export class UserList implements OnInit {
   readonly roleFilter = signal<string>('');
   readonly roleOptions = signal<{ value: string; label: string }[]>([]);
   readonly selectionReset = signal(0);
+  readonly selectedIds = signal<number[]>([]);
+  readonly exporting = signal(false);
 
   ngOnInit(): void {
     this.searchName$
@@ -133,6 +135,49 @@ export class UserList implements OnInit {
 
   onRefresh(): void {
     this.loadUsers({ withGlobalLoading: true });
+  }
+
+  onSelectionChange(ids: unknown[]): void {
+    this.selectedIds.set(
+      ids.map((id) => Number(id)).filter((id) => !Number.isNaN(id)),
+    );
+  }
+
+  onExportExcel(): void {
+    if (this.exporting()) {
+      return;
+    }
+
+    const status = this.statusFilter();
+    const roleIdRaw = this.roleFilter();
+    const roleId = roleIdRaw ? Number(roleIdRaw) : null;
+    const selected = this.selectedIds();
+
+    this.exporting.set(true);
+    this.loadingService.show();
+    this.userService
+      .export({
+        userIds: selected.length > 0 ? selected : null,
+        fullName: selected.length > 0 ? null : this.searchName().trim() || null,
+        status: selected.length > 0 || status === 'ALL' ? null : status,
+        roleId:
+          selected.length > 0 || roleId == null || Number.isNaN(roleId) ? null : roleId,
+      })
+      .pipe(
+        finalize(() => {
+          this.exporting.set(false);
+          this.loadingService.hide();
+        }),
+      )
+      .subscribe({
+        next: (response) => {
+          this.downloadExportFile(response.fileName, response.contentType, response.content);
+          this.toast.success('Thành công', 'Đã xuất file Excel.');
+        },
+        error: (error: unknown) => {
+          this.toast.error('Xuất Excel thất bại', readErrorMessage(error));
+        },
+      });
   }
 
   onDeleteSelected(ids: unknown[]): void {
@@ -275,6 +320,23 @@ export class UserList implements OnInit {
       modifiedBy: user.modifiedBy ?? '',
       modifiedDate: this.formatDateTime(user.modifiedDate),
     };
+  }
+
+  private downloadExportFile(fileName: string, contentType: string, content: string): void {
+    const binary = atob(content);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const blob = new Blob([bytes], {
+      type: contentType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = (fileName || 'export_user.xlsx').replace(/[\\/:*?"<>|]/g, '_');
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   private formatDate(value: string | null): string {

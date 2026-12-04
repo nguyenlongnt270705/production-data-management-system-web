@@ -7,6 +7,8 @@ import { withHttpErrorSideEffect } from '../interceptors/http-error.context';
 import {
   ChangeUserStatusRequest,
   CreateUserRequest,
+  ExportResponse,
+  ExportUserRequest,
   SearchRequest,
   SearchResponse,
   SearchUserFilter,
@@ -26,6 +28,11 @@ export class UserService {
   search(request: SearchRequest<SearchUserFilter>): Observable<SearchResponse<UserDto>> {
     const { context } = withHttpErrorSideEffect();
     return this.api.post<SearchResponse<UserDto>>(Endpoint.users.search, request, context);
+  }
+
+  export(request: ExportUserRequest = {}): Observable<ExportResponse> {
+    const { context } = withHttpErrorSideEffect();
+    return this.api.post<ExportResponse>(Endpoint.users.export, request, context);
   }
 
   create(request: CreateUserRequest): Observable<UserDetailDto> {

@@ -9,6 +9,7 @@ export const Endpoint = {
   users: {
     search: '/api/users/search',
     create: '/api/users/create',
+    export: '/api/users/export',
     byId: (id: number) => `/api/users/${id}`,
     update: (id: number) => `/api/users/${id}`,
     delete: (id: number) => `/api/users/${id}`,

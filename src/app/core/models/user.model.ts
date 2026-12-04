@@ -29,6 +29,21 @@ export interface SearchUserFilter {
   roleId?: number | null;
 }
 
+export interface ExportUserRequest {
+  userIds?: number[] | null;
+  userCode?: string | null;
+  fullName?: string | null;
+  email?: string | null;
+  status?: UserStatus | null;
+  roleId?: number | null;
+}
+
+export interface ExportResponse {
+  fileName: string;
+  contentType: string;
+  content: string;
+}
+
 export interface SearchPagination {
   page: number;
   size: number;

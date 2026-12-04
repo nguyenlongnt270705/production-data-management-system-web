@@ -18,3 +18,10 @@ export interface SearchApiRuleFilter {
   permissionCode?: string | null;
   locked?: boolean | null;
 }
+
+export interface ApiRuleRequest {
+  httpMethod: string;
+  pathPattern: string;
+  permissionId: number;
+  description: string | null;
+}
