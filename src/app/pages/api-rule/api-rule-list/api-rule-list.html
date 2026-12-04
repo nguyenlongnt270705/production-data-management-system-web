@@ -161,10 +161,16 @@
           [pageSize]="pageSize()"
           [sortField]="sortField()"
           [sortOrder]="sortOrder()"
-          [showActionColumn]="false"
+          [selectionReset]="selectionReset()"
+          rowActions="delete"
           (pageChange)="onPageChange($event)"
           (sortChange)="onSortChange($event)"
           (refresh)="onRefresh()"
+          (selectionChange)="onSelectionChange($event)"
+          (deleteSelected)="onDeleteSelected($event)"
+          (rowClick)="onRowClick($event)"
+          (editRow)="onEditRow($event)"
+          (deleteRow)="onDeleteRow($event)"
         />
       </div>
     </main>

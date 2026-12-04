@@ -106,9 +106,9 @@ export class ApiRuleCreate implements OnInit {
         }),
       )
       .subscribe({
-        next: () => {
+        next: (rule) => {
           this.toast.success('Thành công', 'Đã tạo cấu hình API.');
-          void this.router.navigateByUrl('/api-rule');
+          void this.router.navigateByUrl(`/api-rule/${rule.id}`);
         },
         error: (error: unknown) => {
           this.toast.error('Tạo thất bại', readErrorMessage(error));

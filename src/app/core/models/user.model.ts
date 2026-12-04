@@ -44,6 +44,13 @@ export interface ExportResponse {
   content: string;
 }
 
+export interface ImportExcelResult {
+  headers: { title: string; key: string; colIndex: number }[];
+  rows: { data: Record<string, unknown>; fieldErrors: Record<string, string> }[];
+  success: number;
+  skipped: number;
+}
+
 export interface SearchPagination {
   page: number;
   size: number;

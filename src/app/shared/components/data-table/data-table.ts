@@ -47,6 +47,7 @@ export class DataTable {
   readonly rowClick = output<Record<string, unknown>>();
   readonly editRow = output<Record<string, unknown>>();
   readonly lockRow = output<Record<string, unknown>>();
+  readonly resetPasswordRow = output<Record<string, unknown>>();
   readonly deleteRow = output<Record<string, unknown>>();
   readonly refresh = output<void>();
 
@@ -205,6 +206,11 @@ export class DataTable {
   onLockRow(row: Record<string, unknown>): void {
     this.openActionRowId.set(null);
     this.lockRow.emit(row);
+  }
+
+  onResetPasswordRow(row: Record<string, unknown>): void {
+    this.openActionRowId.set(null);
+    this.resetPasswordRow.emit(row);
   }
 
   onDeleteRow(row: Record<string, unknown>): void {

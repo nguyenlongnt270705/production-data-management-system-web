@@ -9,6 +9,7 @@ import {
   CreateUserRequest,
   ExportResponse,
   ExportUserRequest,
+  ImportExcelResult,
   SearchRequest,
   SearchResponse,
   SearchUserFilter,
@@ -33,6 +34,18 @@ export class UserService {
   export(request: ExportUserRequest = {}): Observable<ExportResponse> {
     const { context } = withHttpErrorSideEffect();
     return this.api.post<ExportResponse>(Endpoint.users.export, request, context);
+  }
+
+  importUser(file: File): Observable<ImportExcelResult> {
+    const { context } = withHttpErrorSideEffect();
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.api.postFormData<ImportExcelResult>(Endpoint.users.import, formData, context);
+  }
+
+  downloadImportTemplate(): Observable<ExportResponse> {
+    const { context } = withHttpErrorSideEffect();
+    return this.api.get<ExportResponse>(Endpoint.users.importTemplate, context);
   }
 
   create(request: CreateUserRequest): Observable<UserDetailDto> {
@@ -101,6 +114,21 @@ export class UserService {
         }
       }),
     );
+  }
+
+  resetPassword(id: number, newPassword: string): Observable<void> {
+    const { context } = withHttpErrorSideEffect();
+    return this.api.post<void>(Endpoint.users.resetPassword(id), { newPassword }, context);
+  }
+
+  assignRolePermission(
+    id: number,
+    request: { roleIds: number[]; permissionIds: number[] },
+  ): Observable<UserDetailDto> {
+    const { context } = withHttpErrorSideEffect();
+    return this.api
+      .post<UserDetailDto>(Endpoint.users.assignRolePermission(id), request, context)
+      .pipe(tap((user) => this.putDetail(user)));
   }
 
   delete(id: number): Observable<void> {

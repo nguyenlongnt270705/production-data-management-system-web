@@ -162,7 +162,22 @@
                 <span class="text-sm font-medium text-[#39465f]">
                   Vai trò <span class="text-[#f04438]">(*)</span>
                 </span>
-                <app-input-text formControlName="roleName" placeholder="Vai trò" />
+                <select
+                  class="h-10 rounded-[8px] border border-[#cfd6dd] bg-white px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]"
+                  [class.border-[#f04438]]="
+                    form.controls.roleId.invalid && form.controls.roleId.touched
+                  "
+                  [value]="form.controls.roleId.value"
+                  (change)="onRoleChange($any($event.target).value)"
+                >
+                  <option value="">Chọn vai trò</option>
+                  @for (role of roles(); track role.id) {
+                    <option [value]="role.id">{{ role.name }}</option>
+                  }
+                </select>
+                @if (fieldError('roleId')) {
+                  <div class="kt-form-message">{{ fieldError('roleId') }}</div>
+                }
               </label>
             </div>
 
@@ -172,6 +187,9 @@
               </span>
               <div
                 class="flex max-h-72 flex-col gap-4 overflow-auto rounded-[8px] border border-[#cfd6dd] p-3"
+                [class.border-[#f04438]]="
+                  form.controls.permissionIds.invalid && form.controls.permissionIds.touched
+                "
               >
                 @if (permissionGroups().length === 0) {
                   <p class="m-0 text-sm text-[#6b7c8f]">Chưa có dữ liệu quyền</p>
@@ -182,13 +200,15 @@
                       <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
                         @for (permission of group.items; track permission.id) {
                           <label
-                            class="flex cursor-default items-center gap-2 text-sm text-[#39465f]"
+                            class="flex cursor-pointer items-center gap-2 text-sm text-[#39465f]"
                           >
                             <input
                               type="checkbox"
                               class="size-3.5 accent-[#08549e]"
-                              checked
-                              disabled
+                              [checked]="isPermissionSelected(permission.id)"
+                              (change)="
+                                togglePermission(permission.id, $any($event.target).checked)
+                              "
                             />
                             <span>{{ permission.name }}</span>
                           </label>
@@ -198,6 +218,9 @@
                   }
                 }
               </div>
+              @if (fieldError('permissionIds')) {
+                <div class="kt-form-message">{{ fieldError('permissionIds') }}</div>
+              }
             </div>
           </form>
 

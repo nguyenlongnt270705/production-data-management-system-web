@@ -1,10 +1,11 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 
 import { ApiRuleService } from '../../../core/services/api-rule.service';
+import { readErrorMessage } from '../../../core/interceptors/interceptor.util';
 import { ApiRuleDto } from '../../../core/models/api-rule.model';
 import { AppHeader } from '../../../shared/components/app-header/app-header';
 import { AppSidebar } from '../../../shared/components/app-sidebar/app-sidebar';
@@ -15,6 +16,7 @@ import {
   DataTableSortEvent,
 } from '../../../shared/components/data-table/data-table.model';
 import { LoadingService } from '../../../shared/components/global-loading-indicator/loading.service';
+import { ToastService } from '../../../shared/components/global-toast/toast.service';
 import { InputText } from '../../../shared/components/input-text/input-text';
 
 type ApiRuleListRow = Record<string, unknown> & {
@@ -23,6 +25,7 @@ type ApiRuleListRow = Record<string, unknown> & {
   pathPattern: string;
   permissionCode: string;
   locked: string;
+  lockedFlag: boolean;
   description: string;
   createdBy: string;
   createdDate: string;
@@ -41,6 +44,8 @@ type ApiRuleListRow = Record<string, unknown> & {
 export class ApiRuleList implements OnInit {
   private readonly apiRuleService = inject(ApiRuleService);
   private readonly loadingService = inject(LoadingService);
+  private readonly toast = inject(ToastService);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchPath$ = new Subject<string>();
   private readonly searchPermission$ = new Subject<string>();
@@ -67,6 +72,8 @@ export class ApiRuleList implements OnInit {
   readonly searchPath = signal('');
   readonly searchPermission = signal('');
   readonly lockedFilter = signal<'' | 'true' | 'false'>('');
+  readonly selectionReset = signal(0);
+  readonly selectedIds = signal<number[]>([]);
 
   ngOnInit(): void {
     this.searchPath$
@@ -129,6 +136,85 @@ export class ApiRuleList implements OnInit {
     this.loadRules({ withGlobalLoading: true });
   }
 
+  onSelectionChange(ids: unknown[]): void {
+    this.selectedIds.set(
+      ids.map((id) => Number(id)).filter((id) => !Number.isNaN(id)),
+    );
+  }
+
+  onRowClick(row: Record<string, unknown>): void {
+    const id = Number(row['id']);
+    if (Number.isNaN(id)) {
+      return;
+    }
+    void this.router.navigateByUrl(`/api-rule/${id}`);
+  }
+
+  onEditRow(row: Record<string, unknown>): void {
+    const id = Number(row['id']);
+    if (Number.isNaN(id)) {
+      return;
+    }
+    if (row['lockedFlag'] === true) {
+      this.toast.warning('Không thể sửa', 'Quy tắc đã bị khóa.');
+      return;
+    }
+    void this.router.navigateByUrl(`/api-rule/${id}/edit`);
+  }
+
+  onDeleteRow(row: Record<string, unknown>): void {
+    const id = Number(row['id']);
+    if (Number.isNaN(id)) {
+      return;
+    }
+    if (row['lockedFlag'] === true) {
+      this.toast.warning('Không thể xóa', 'Quy tắc đã bị khóa.');
+      return;
+    }
+    const path = String(row['pathPattern'] ?? '');
+    if (!window.confirm(path ? `Xóa cấu hình ${path}?` : 'Xóa cấu hình này?')) {
+      return;
+    }
+    this.apiRuleService.delete(id).subscribe({
+      next: () => {
+        this.toast.success('Thành công', 'Đã xóa cấu hình API.');
+        this.loadRules();
+      },
+      error: (error: unknown) => {
+        this.toast.error('Xóa thất bại', readErrorMessage(error));
+      },
+    });
+  }
+
+  onDeleteSelected(ids: unknown[]): void {
+    const ruleIds = ids
+      .map((id) => Number(id))
+      .filter((id) => !Number.isNaN(id));
+    if (ruleIds.length === 0) {
+      return;
+    }
+    const lockedSelected = this.rows().some(
+      (row) => ruleIds.includes(row.id) && row.lockedFlag,
+    );
+    if (lockedSelected) {
+      this.toast.warning('Không thể xóa', 'Danh sách chọn có quy tắc đã khóa.');
+      return;
+    }
+    if (!window.confirm(`Xóa ${ruleIds.length} cấu hình đã chọn?`)) {
+      return;
+    }
+    this.apiRuleService.deleteMany(ruleIds).subscribe({
+      next: () => {
+        this.toast.success('Thành công', `Đã xóa ${ruleIds.length} cấu hình.`);
+        this.selectionReset.update((value) => value + 1);
+        this.loadRules();
+      },
+      error: (error: unknown) => {
+        this.toast.error('Xóa thất bại', readErrorMessage(error));
+      },
+    });
+  }
+
   private loadRules(options?: { withGlobalLoading?: boolean }): void {
     const withGlobalLoading = options?.withGlobalLoading === true;
     if (withGlobalLoading) {
@@ -180,6 +266,7 @@ export class ApiRuleList implements OnInit {
       pathPattern: item.pathPattern,
       permissionCode: item.permissionCode,
       locked: item.locked ? 'Có' : 'Không',
+      lockedFlag: !!item.locked,
       description: item.description ?? '',
       createdBy: item.createdBy ?? '',
       createdDate: this.formatDateTime(item.createdDate),

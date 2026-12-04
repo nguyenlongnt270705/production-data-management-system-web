@@ -218,7 +218,7 @@
 
                   @if (openActionRowId() === rowId(row)) {
                     <div
-                      class="absolute top-[calc(100%-8px)] right-3.5 z-20 w-36 overflow-hidden rounded-[8px] border border-[#cfd6dd] bg-white py-1 shadow-lg"
+                      class="absolute top-[calc(100%-8px)] right-3.5 z-20 w-44 overflow-hidden rounded-[8px] border border-[#cfd6dd] bg-white py-1 shadow-lg"
                       (click)="$event.stopPropagation()"
                     >
                       <button
@@ -236,6 +236,20 @@
                         Sửa
                       </button>
                       @if (rowActions() === 'lock') {
+                        <button
+                          type="button"
+                          class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#39465f] hover:bg-slate-50"
+                          (click)="onResetPasswordRow(row)"
+                        >
+                          <img
+                            class="block size-4 object-contain"
+                            src="assets/icons/rotate-ccw-key.svg"
+                            width="16"
+                            height="16"
+                            alt=""
+                          />
+                          Đặt lại MK
+                        </button>
                         <button
                           type="button"
                           class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#39465f] hover:bg-slate-50"

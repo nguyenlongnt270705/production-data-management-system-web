@@ -1,6 +1,13 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormsModule,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 
@@ -39,15 +46,33 @@ type UserListRow = Record<string, unknown> & {
 
 type StatusFilter = 'ALL' | UserStatus;
 
+function matchResetPasswordValidator(group: AbstractControl): ValidationErrors | null {
+  const next = group.get('newPassword')?.value ?? '';
+  const confirm = group.get('confirmPassword')?.value ?? '';
+  if (!confirm) {
+    return null;
+  }
+  return next === confirm ? null : { passwordMismatch: true };
+}
+
 @Component({
   selector: 'app-user-list',
-  imports: [AppHeader, AppSidebar, RouterLink, DataTable, InputText, FormsModule],
+  imports: [
+    AppHeader,
+    AppSidebar,
+    RouterLink,
+    DataTable,
+    InputText,
+    FormsModule,
+    ReactiveFormsModule,
+  ],
   templateUrl: './user-list.html',
   host: {
     class: 'block h-screen overflow-hidden',
   },
 })
 export class UserList implements OnInit {
+  private readonly fb = inject(FormBuilder);
   private readonly userService = inject(UserService);
   private readonly roleService = inject(RoleService);
   private readonly loadingService = inject(LoadingService);
@@ -85,6 +110,21 @@ export class UserList implements OnInit {
   readonly selectionReset = signal(0);
   readonly selectedIds = signal<number[]>([]);
   readonly exporting = signal(false);
+  readonly importing = signal(false);
+  readonly resetPasswordOpen = signal(false);
+  readonly resettingPassword = signal(false);
+  readonly resetPasswordUserId = signal<number | null>(null);
+  readonly resetPasswordLabel = signal('');
+  readonly showResetNewPassword = signal(false);
+  readonly showResetConfirmPassword = signal(false);
+
+  readonly resetPasswordForm = this.fb.nonNullable.group(
+    {
+      newPassword: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
+      confirmPassword: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
+    },
+    { validators: matchResetPasswordValidator },
+  );
 
   ngOnInit(): void {
     this.searchName$
@@ -143,8 +183,78 @@ export class UserList implements OnInit {
     );
   }
 
+  onDownloadImportTemplate(): void {
+    if (this.importing() || this.exporting()) {
+      return;
+    }
+    this.importing.set(true);
+    this.loadingService.show();
+    this.userService
+      .downloadImportTemplate()
+      .pipe(
+        finalize(() => {
+          this.importing.set(false);
+          this.loadingService.hide();
+        }),
+      )
+      .subscribe({
+        next: (response) => {
+          this.downloadExportFile(response.fileName, response.contentType, response.content);
+          this.toast.success('Thành công', 'Đã tải file mẫu import.');
+        },
+        error: (error: unknown) => {
+          this.toast.error('Tải mẫu thất bại', readErrorMessage(error));
+        },
+      });
+  }
+
+  onImportFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || this.importing()) {
+      return;
+    }
+    if (!file.name.toLowerCase().endsWith('.xlsx')) {
+      this.toast.error('Nhập Excel thất bại', 'Chỉ hỗ trợ file .xlsx');
+      return;
+    }
+
+    this.importing.set(true);
+    this.loadingService.show();
+    this.userService
+      .importUser(file)
+      .pipe(
+        finalize(() => {
+          this.importing.set(false);
+          this.loadingService.hide();
+        }),
+      )
+      .subscribe({
+        next: (result) => {
+          if (result.rows?.length) {
+            const first = result.rows[0];
+            const detail = Object.values(first.fieldErrors ?? {}).join('; ');
+            this.toast.error(
+              'Nhập Excel thất bại',
+              detail || `Có ${result.rows.length} dòng lỗi — chưa import.`,
+            );
+            return;
+          }
+          this.toast.success(
+            'Thành công',
+            `Tạo ${result.success}, bỏ qua ${result.skipped}.`,
+          );
+          this.loadUsers();
+        },
+        error: (error: unknown) => {
+          this.toast.error('Nhập Excel thất bại', readErrorMessage(error));
+        },
+      });
+  }
+
   onExportExcel(): void {
-    if (this.exporting()) {
+    if (this.exporting() || this.importing()) {
       return;
     }
 
@@ -237,6 +347,88 @@ export class UserList implements OnInit {
         this.toast.error('Thao tác thất bại', readErrorMessage(error));
       },
     });
+  }
+
+  onResetPasswordRow(row: Record<string, unknown>): void {
+    const id = Number(row['id']);
+    if (Number.isNaN(id)) {
+      return;
+    }
+    this.resetPasswordUserId.set(id);
+    this.resetPasswordLabel.set(String(row['userCode'] ?? row['fullName'] ?? id));
+    this.resetPasswordForm.reset({ newPassword: '', confirmPassword: '' });
+    this.showResetNewPassword.set(false);
+    this.showResetConfirmPassword.set(false);
+    this.resetPasswordOpen.set(true);
+  }
+
+  closeResetPassword(): void {
+    if (this.resettingPassword()) {
+      return;
+    }
+    this.resetPasswordOpen.set(false);
+  }
+
+  resetFieldError(controlName: 'newPassword' | 'confirmPassword'): string {
+    const control = this.resetPasswordForm.controls[controlName];
+    if (!control || !(control.invalid && control.touched)) {
+      if (
+        controlName === 'confirmPassword' &&
+        control?.touched &&
+        this.resetPasswordForm.hasError('passwordMismatch')
+      ) {
+        return 'Xác nhận mật khẩu không khớp';
+      }
+      return '';
+    }
+    if (control.hasError('required')) {
+      return controlName === 'newPassword'
+        ? 'Mật khẩu mới không được để trống'
+        : 'Xác nhận mật khẩu không được để trống';
+    }
+    if (control.hasError('minlength') || control.hasError('maxlength')) {
+      return 'Mật khẩu từ 8 đến 72 ký tự';
+    }
+    if (
+      controlName === 'confirmPassword' &&
+      this.resetPasswordForm.hasError('passwordMismatch')
+    ) {
+      return 'Xác nhận mật khẩu không khớp';
+    }
+    return 'Giá trị không hợp lệ';
+  }
+
+  isResetFieldInvalid(controlName: 'newPassword' | 'confirmPassword'): boolean {
+    return !!this.resetFieldError(controlName);
+  }
+
+  submitResetPassword(): void {
+    this.resetPasswordForm.markAllAsTouched();
+    const id = this.resetPasswordUserId();
+    if (id == null || this.resetPasswordForm.invalid || this.resettingPassword()) {
+      return;
+    }
+
+    const password = this.resetPasswordForm.controls.newPassword.value;
+    this.resettingPassword.set(true);
+    this.loadingService.show();
+    this.userService
+      .resetPassword(id, password)
+      .pipe(
+        finalize(() => {
+          this.resettingPassword.set(false);
+          this.loadingService.hide();
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.resetPasswordOpen.set(false);
+          this.toast.success('Thành công', 'Đã đặt lại mật khẩu.');
+        },
+        error: (error: unknown) => {
+          this.toast.error('Đặt lại mật khẩu thất bại', readErrorMessage(error));
+        },
+      });
   }
 
   private loadRoleOptions(): void {

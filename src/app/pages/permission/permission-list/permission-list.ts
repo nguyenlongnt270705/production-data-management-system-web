@@ -138,6 +138,14 @@ export class PermissionList implements OnInit {
     });
   }
 
+  onRowClick(row: Record<string, unknown>): void {
+    const id = Number(row['id']);
+    if (Number.isNaN(id)) {
+      return;
+    }
+    void this.router.navigateByUrl(`/permission/${id}`);
+  }
+
   onEditRow(row: Record<string, unknown>): void {
     const id = Number(row['id']);
     if (Number.isNaN(id)) {

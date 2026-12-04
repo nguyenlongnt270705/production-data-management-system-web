@@ -66,7 +66,8 @@ export class PermissionEdit implements OnInit {
   }
 
   close(): void {
-    void this.router.navigateByUrl('/permission');
+    const id = this.permissionId();
+    void this.router.navigateByUrl(id != null ? `/permission/${id}` : '/permission');
   }
 
   save(): void {
@@ -95,7 +96,7 @@ export class PermissionEdit implements OnInit {
       .subscribe({
         next: () => {
           this.toast.success('Thành công', 'Đã cập nhật quyền.');
-          void this.router.navigateByUrl('/permission');
+          void this.router.navigateByUrl(`/permission/${id}`);
         },
         error: (error: unknown) => {
           this.toast.error('Cập nhật thất bại', readErrorMessage(error));

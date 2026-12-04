@@ -124,22 +124,38 @@
 
       @if (menuOpen()) {
         <div
-          class="absolute top-[calc(100%+10px)] right-0 z-40 w-max max-w-[min(90vw,360px)] rounded-lg border border-gray-200 bg-white px-3.5 py-3 shadow-lg"
+          class="absolute top-[calc(100%+10px)] right-0 z-40 w-max max-w-[min(90vw,360px)] rounded-lg border border-gray-200 bg-white px-3.5 py-2 shadow-lg"
           role="menu"
         >
           <span
             class="absolute -top-1.5 right-2 size-2.5 rotate-45 border-t border-l border-gray-200 bg-white"
           ></span>
-          <p class="mb-2.5 whitespace-nowrap text-[13px] leading-snug font-semibold text-gray-600">
+          <p class="whitespace-nowrap py-2 text-[13px] leading-snug font-medium text-gray-900">
             {{ email() || '—' }}
           </p>
+          <div class="h-px bg-gray-200" aria-hidden="true"></div>
           <button
             type="button"
-            class="inline-flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-sm leading-snug font-bold whitespace-nowrap text-gray-900 hover:text-[#08549e]"
+            class="inline-flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-0 py-2 text-sm leading-snug font-normal whitespace-nowrap text-gray-900 hover:text-[#08549e]"
+            role="menuitem"
+            (click)="openChangePassword()"
+          >
+            <img
+              class="block size-4 object-contain"
+              src="assets/icons/key-round.svg"
+              width="16"
+              height="16"
+              alt=""
+            />
+            <span>Đổi mật khẩu</span>
+          </button>
+          <div class="h-px bg-gray-200" aria-hidden="true"></div>
+          <button
+            type="button"
+            class="inline-flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-0 py-2 text-sm leading-snug font-normal whitespace-nowrap text-gray-900 hover:text-[#08549e]"
             role="menuitem"
             (click)="logout()"
           >
-            <span>Đăng xuất</span>
             <img
               class="block size-4 object-contain"
               src="assets/icons/square-arrow-right-exit.svg"
@@ -147,9 +163,146 @@
               height="16"
               alt=""
             />
+            <span>Đăng xuất</span>
           </button>
         </div>
       }
     </div>
   </div>
 </header>
+
+@if (changePasswordOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
+    <div
+      class="w-full max-w-[400px] rounded-[12px] border border-[#cfd6dd] bg-white p-5 shadow-xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="change-password-title"
+    >
+      <h2 id="change-password-title" class="mb-4 text-base font-semibold text-[#39465f]">
+        Đổi mật khẩu
+      </h2>
+      <form
+        class="flex flex-col gap-3"
+        [formGroup]="changePasswordForm"
+        (ngSubmit)="submitChangePassword()"
+      >
+        <label class="flex flex-col gap-1">
+          <span class="text-xs font-medium text-[#6b7c8f]">Mật khẩu hiện tại</span>
+          <div
+            class="flex h-10 overflow-hidden rounded-[8px] border focus-within:border-[#08549e]"
+            [class.border-[#f04438]]="isFieldInvalid('currentPassword')"
+            [class.border-[#cfd6dd]]="!isFieldInvalid('currentPassword')"
+          >
+            <input
+              class="min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-[#39465f] outline-none"
+              [type]="showCurrentPassword() ? 'text' : 'password'"
+              formControlName="currentPassword"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="inline-flex w-10 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent"
+              [attr.aria-label]="showCurrentPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+              (click)="showCurrentPassword.set(!showCurrentPassword())"
+            >
+              <img
+                class="block size-4 object-contain opacity-70"
+                [src]="showCurrentPassword() ? 'assets/icons/eye-off.svg' : 'assets/icons/eye-open.svg'"
+                width="16"
+                height="16"
+                alt=""
+              />
+            </button>
+          </div>
+          @if (fieldError('currentPassword')) {
+            <div class="text-xs font-normal text-[#f04438]">{{ fieldError('currentPassword') }}</div>
+          }
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs font-medium text-[#6b7c8f]">Mật khẩu mới</span>
+          <div
+            class="flex h-10 overflow-hidden rounded-[8px] border focus-within:border-[#08549e]"
+            [class.border-[#f04438]]="isFieldInvalid('newPassword')"
+            [class.border-[#cfd6dd]]="!isFieldInvalid('newPassword')"
+          >
+            <input
+              class="min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-[#39465f] outline-none"
+              [type]="showNewPassword() ? 'text' : 'password'"
+              formControlName="newPassword"
+              autocomplete="new-password"
+            />
+            <button
+              type="button"
+              class="inline-flex w-10 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent"
+              [attr.aria-label]="showNewPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+              (click)="showNewPassword.set(!showNewPassword())"
+            >
+              <img
+                class="block size-4 object-contain opacity-70"
+                [src]="showNewPassword() ? 'assets/icons/eye-off.svg' : 'assets/icons/eye-open.svg'"
+                width="16"
+                height="16"
+                alt=""
+              />
+            </button>
+          </div>
+          @if (fieldError('newPassword')) {
+            <div class="text-xs font-normal text-[#f04438]">{{ fieldError('newPassword') }}</div>
+          }
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs font-medium text-[#6b7c8f]">Xác nhận mật khẩu mới</span>
+          <div
+            class="flex h-10 overflow-hidden rounded-[8px] border focus-within:border-[#08549e]"
+            [class.border-[#f04438]]="isFieldInvalid('confirmPassword')"
+            [class.border-[#cfd6dd]]="!isFieldInvalid('confirmPassword')"
+          >
+            <input
+              class="min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-[#39465f] outline-none"
+              [type]="showConfirmPassword() ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              autocomplete="new-password"
+            />
+            <button
+              type="button"
+              class="inline-flex w-10 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent"
+              [attr.aria-label]="showConfirmPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+              (click)="showConfirmPassword.set(!showConfirmPassword())"
+            >
+              <img
+                class="block size-4 object-contain opacity-70"
+                [src]="
+                  showConfirmPassword() ? 'assets/icons/eye-off.svg' : 'assets/icons/eye-open.svg'
+                "
+                width="16"
+                height="16"
+                alt=""
+              />
+            </button>
+          </div>
+          @if (fieldError('confirmPassword')) {
+            <div class="text-xs font-normal text-[#f04438]">{{ fieldError('confirmPassword') }}</div>
+          }
+        </label>
+        <div class="mt-2 flex justify-end gap-2">
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#cfd6dd] bg-white px-3 py-2 text-sm text-[#39465f]"
+            (click)="closeChangePassword()"
+            [disabled]="changingPassword()"
+          >
+            Hủy
+          </button>
+          <button
+            type="submit"
+            class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-3 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+            [disabled]="changingPassword()"
+          >
+            Lưu
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

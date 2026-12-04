@@ -7,11 +7,13 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
+import { finalize, switchMap } from 'rxjs';
 
+import { PermissionService } from '../../../core/services/permission.service';
+import { RoleService } from '../../../core/services/role.service';
 import { UserService } from '../../../core/services/user.service';
 import { readErrorMessage } from '../../../core/interceptors/interceptor.util';
-import { PermissionDto } from '../../../core/models/role.model';
+import { PermissionDto, RoleDto } from '../../../core/models/role.model';
 import { UserDetailDto } from '../../../core/models/user.model';
 import { AppDatePicker } from '../../../shared/components/date-picker/date-picker';
 import { AppHeader } from '../../../shared/components/app-header/app-header';
@@ -55,10 +57,13 @@ export class UserEdit implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
+  private readonly roleService = inject(RoleService);
+  private readonly permissionService = inject(PermissionService);
   private readonly loading = inject(LoadingService);
   private readonly toast = inject(ToastService);
 
   readonly userId = signal<number | null>(null);
+  readonly roles = signal<RoleDto[]>([]);
   readonly permissions = signal<PermissionDto[]>([]);
   readonly status = signal<string>('');
   readonly avatarUrl = signal<string | null>(null);
@@ -84,7 +89,11 @@ export class UserEdit implements OnInit {
       Validators.required,
       pastDateValidator,
     ]),
-    roleName: this.fb.nonNullable.control({ value: '', disabled: true }),
+    roleId: this.fb.nonNullable.control('', [Validators.required]),
+    permissionIds: this.fb.nonNullable.control<number[]>(
+      [],
+      [(control) => (control.value?.length ? null : { required: true })],
+    ),
   });
 
   ngOnInit(): void {
@@ -96,10 +105,14 @@ export class UserEdit implements OnInit {
       return;
     }
     this.userId.set(id);
+    this.loadRoles();
+    this.loadPermissions();
     this.loadDetail(id);
   }
 
-  fieldError(controlName: 'fullName' | 'phoneNumber' | 'address' | 'dateOfBirth'): string {
+  fieldError(
+    controlName: 'fullName' | 'phoneNumber' | 'address' | 'dateOfBirth' | 'roleId' | 'permissionIds',
+  ): string {
     const control = this.form.controls[controlName];
     if (!control || !(control.invalid && control.touched)) {
       return '';
@@ -114,6 +127,12 @@ export class UserEdit implements OnInit {
       if (controlName === 'dateOfBirth') {
         return 'Ngày sinh không được để trống';
       }
+      if (controlName === 'roleId') {
+        return 'Vai trò không được để trống';
+      }
+      if (controlName === 'permissionIds') {
+        return 'Phải chọn ít nhất một quyền';
+      }
       return 'Trường này là bắt buộc';
     }
     if (control.hasError('maxlength')) {
@@ -126,6 +145,40 @@ export class UserEdit implements OnInit {
       return 'Ngày sinh phải ở quá khứ';
     }
     return 'Giá trị không hợp lệ';
+  }
+
+  onRoleChange(raw: string): void {
+    this.form.controls.roleId.setValue(raw);
+    this.form.controls.roleId.markAsTouched();
+    const roleId = Number(raw);
+    if (!raw || Number.isNaN(roleId)) {
+      return;
+    }
+    this.roleService.getById(roleId).subscribe({
+      next: (detail) => {
+        const ids = (detail.permissions ?? []).map((item) => item.id);
+        if (ids.length > 0) {
+          this.form.controls.permissionIds.setValue(ids);
+          this.form.controls.permissionIds.markAsTouched();
+        }
+      },
+    });
+  }
+
+  togglePermission(id: number, checked: boolean): void {
+    const current = this.form.controls.permissionIds.value;
+    if (checked) {
+      if (!current.includes(id)) {
+        this.form.controls.permissionIds.setValue([...current, id]);
+      }
+    } else {
+      this.form.controls.permissionIds.setValue(current.filter((item) => item !== id));
+    }
+    this.form.controls.permissionIds.markAsTouched();
+  }
+
+  isPermissionSelected(id: number): boolean {
+    return this.form.controls.permissionIds.value.includes(id);
   }
 
   onAvatarFileChange(file: File | null): void {
@@ -147,8 +200,14 @@ export class UserEdit implements OnInit {
     }
 
     const value = this.form.getRawValue();
+    const roleId = Number(value.roleId);
     const dateOfBirth = value.dateOfBirth;
-    if (!(dateOfBirth instanceof Date) || (!this.avatarUrl() && !this.avatarFile())) {
+    if (
+      Number.isNaN(roleId) ||
+      value.permissionIds.length === 0 ||
+      !(dateOfBirth instanceof Date) ||
+      (!this.avatarUrl() && !this.avatarFile())
+    ) {
       this.toast.warning('Thiếu thông tin', 'Vui lòng điền đủ các trường bắt buộc (kể cả ảnh đại diện).');
       return;
     }
@@ -168,6 +227,12 @@ export class UserEdit implements OnInit {
         this.avatarFile(),
       )
       .pipe(
+        switchMap(() =>
+          this.userService.assignRolePermission(id, {
+            roleIds: [roleId],
+            permissionIds: value.permissionIds,
+          }),
+        ),
         finalize(() => {
           this.submitting.set(false);
           this.loading.hide();
@@ -208,6 +273,7 @@ export class UserEdit implements OnInit {
     this.status.set(user.status ?? '');
     this.avatarUrl.set(user.avatarUrl ?? null);
     this.avatarFile.set(null);
+    const roleId = user.roles?.[0]?.id != null ? String(user.roles[0].id) : '';
     this.form.patchValue({
       userCode: user.userCode ?? '',
       fullName: user.fullName ?? '',
@@ -215,16 +281,31 @@ export class UserEdit implements OnInit {
       phoneNumber: user.phoneNumber ?? '',
       address: user.address ?? '',
       dateOfBirth: this.parseDate(user.dateOfBirth),
-      roleName: (user.roles ?? []).map((role) => role.name).join(', '),
+      roleId,
+      permissionIds: (user.permissions ?? []).map((item) => item.id),
     });
-    this.permissions.set(
-      (user.permissions ?? []).map((item) => ({
-        id: item.id,
-        code: item.code,
-        name: item.name,
-        description: item.description,
-      })),
-    );
+  }
+
+  private loadRoles(): void {
+    this.roleService
+      .search({
+        pagination: { page: 1, size: 100 },
+      })
+      .subscribe({
+        next: (response) => this.roles.set(response.data ?? []),
+        error: () => this.roles.set([]),
+      });
+  }
+
+  private loadPermissions(): void {
+    this.permissionService
+      .search({
+        pagination: { page: 1, size: 100 },
+      })
+      .subscribe({
+        next: (response) => this.permissions.set(response.data ?? []),
+        error: () => this.permissions.set([]),
+      });
   }
 
   private toIsoDate(date: Date): string {

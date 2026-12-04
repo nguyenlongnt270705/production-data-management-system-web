@@ -57,16 +57,33 @@
           >
             Thêm mới
           </a>
+          <input
+            #importFileInput
+            type="file"
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            class="hidden"
+            (change)="onImportFileSelected($event)"
+          />
           <button
             type="button"
-            class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white"
+            class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+            [disabled]="importing() || exporting()"
+            (click)="onDownloadImportTemplate()"
+          >
+            Tải mẫu
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+            [disabled]="importing() || exporting()"
+            (click)="importFileInput.click()"
           >
             Nhập Excel
           </button>
           <button
             type="button"
             class="cursor-pointer rounded-[6px] border border-[#00b87b] bg-[#00b87b] px-[11px] py-[5.4px] text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
-            [disabled]="exporting()"
+            [disabled]="exporting() || importing()"
             (click)="onExportExcel()"
           >
             Xuất Excel
@@ -156,8 +173,118 @@
           (rowClick)="onRowClick($event)"
           (editRow)="onEditRow($event)"
           (lockRow)="onLockRow($event)"
+          (resetPasswordRow)="onResetPasswordRow($event)"
         />
       </div>
     </main>
   </div>
 </div>
+
+@if (resetPasswordOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
+    <div
+      class="w-full max-w-[400px] rounded-[12px] border border-[#cfd6dd] bg-white p-5 shadow-xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reset-password-title"
+    >
+      <h2 id="reset-password-title" class="mb-1 text-base font-semibold text-[#39465f]">
+        Đặt lại mật khẩu
+      </h2>
+      <p class="mb-4 text-sm text-[#6b7c8f]">Người dùng: {{ resetPasswordLabel() }}</p>
+      <form
+        class="flex flex-col gap-3"
+        [formGroup]="resetPasswordForm"
+        (ngSubmit)="submitResetPassword()"
+      >
+        <label class="flex flex-col gap-1">
+          <span class="text-xs font-medium text-[#6b7c8f]">Mật khẩu mới</span>
+          <div
+            class="flex h-10 overflow-hidden rounded-[8px] border focus-within:border-[#08549e]"
+            [class.border-[#f04438]]="isResetFieldInvalid('newPassword')"
+            [class.border-[#cfd6dd]]="!isResetFieldInvalid('newPassword')"
+          >
+            <input
+              class="min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-[#39465f] outline-none"
+              [type]="showResetNewPassword() ? 'text' : 'password'"
+              formControlName="newPassword"
+              autocomplete="new-password"
+            />
+            <button
+              type="button"
+              class="inline-flex w-10 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent"
+              [attr.aria-label]="showResetNewPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+              (click)="showResetNewPassword.set(!showResetNewPassword())"
+            >
+              <img
+                class="block size-4 object-contain opacity-70"
+                [src]="
+                  showResetNewPassword() ? 'assets/icons/eye-off.svg' : 'assets/icons/eye-open.svg'
+                "
+                width="16"
+                height="16"
+                alt=""
+              />
+            </button>
+          </div>
+          @if (resetFieldError('newPassword')) {
+            <div class="text-xs font-normal text-[#f04438]">{{ resetFieldError('newPassword') }}</div>
+          }
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs font-medium text-[#6b7c8f]">Xác nhận mật khẩu mới</span>
+          <div
+            class="flex h-10 overflow-hidden rounded-[8px] border focus-within:border-[#08549e]"
+            [class.border-[#f04438]]="isResetFieldInvalid('confirmPassword')"
+            [class.border-[#cfd6dd]]="!isResetFieldInvalid('confirmPassword')"
+          >
+            <input
+              class="min-w-0 flex-1 border-0 bg-transparent px-3 text-sm text-[#39465f] outline-none"
+              [type]="showResetConfirmPassword() ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              autocomplete="new-password"
+            />
+            <button
+              type="button"
+              class="inline-flex w-10 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent"
+              [attr.aria-label]="showResetConfirmPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+              (click)="showResetConfirmPassword.set(!showResetConfirmPassword())"
+            >
+              <img
+                class="block size-4 object-contain opacity-70"
+                [src]="
+                  showResetConfirmPassword()
+                    ? 'assets/icons/eye-off.svg'
+                    : 'assets/icons/eye-open.svg'
+                "
+                width="16"
+                height="16"
+                alt=""
+              />
+            </button>
+          </div>
+          @if (resetFieldError('confirmPassword')) {
+            <div class="text-xs font-normal text-[#f04438]">{{ resetFieldError('confirmPassword') }}</div>
+          }
+        </label>
+        <div class="mt-2 flex justify-end gap-2">
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#cfd6dd] bg-white px-3 py-2 text-sm text-[#39465f]"
+            (click)="closeResetPassword()"
+            [disabled]="resettingPassword()"
+          >
+            Hủy
+          </button>
+          <button
+            type="submit"
+            class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-3 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+            [disabled]="resettingPassword()"
+          >
+            Lưu
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

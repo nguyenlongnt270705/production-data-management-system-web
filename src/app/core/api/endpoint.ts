@@ -10,6 +10,8 @@ export const Endpoint = {
     search: '/api/users/search',
     create: '/api/users/create',
     export: '/api/users/export',
+    import: '/api/users/import',
+    importTemplate: '/api/users/import/template',
     byId: (id: number) => `/api/users/${id}`,
     update: (id: number) => `/api/users/${id}`,
     delete: (id: number) => `/api/users/${id}`,
@@ -37,5 +39,7 @@ export const Endpoint = {
     search: '/api/api-rules/search',
     create: '/api/api-rules/create',
     byId: (id: number) => `/api/api-rules/${id}`,
+    update: (id: number) => `/api/api-rules/${id}`,
+    delete: (id: number) => `/api/api-rules/${id}`,
   },
 } as const;
