@@ -6,6 +6,7 @@ import {
   API_RULE_PAGE_PERMISSIONS,
   PERMISSION_PAGE_PERMISSIONS,
   ROLE_PAGE_PERMISSIONS,
+  SESSION_PAGE_PERMISSIONS,
   USER_PAGE_PERMISSIONS,
 } from '../../../core/auth/page-permissions';
 import { AuthService } from '../../../core/services/auth.service';
@@ -39,7 +40,7 @@ export class AppSidebar implements OnInit {
 
   readonly collapsed = signal(false);
   readonly currentUrl = signal(this.router.url);
-  readonly expandedIds = signal<Set<string>>(new Set(['user', 'access']));
+  readonly expandedIds = signal<Set<string>>(new Set(['user', 'access', 'production']));
 
   readonly title = 'Quản lý hệ thống';
 
@@ -55,6 +56,19 @@ export class AppSidebar implements OnInit {
           label: 'Danh sách nhân sự',
           path: '/user',
           permissions: USER_PAGE_PERMISSIONS,
+        },
+      ],
+    },
+    {
+      id: 'production',
+      label: 'Sản xuất',
+      icon: 'grid',
+      children: [
+        {
+          id: 'session-list',
+          label: 'Phiên sản xuất',
+          path: '/session',
+          permissions: SESSION_PAGE_PERMISSIONS,
         },
       ],
     },

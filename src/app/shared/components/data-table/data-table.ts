@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, HostListener, input, output, signal } from '@angular/core';
 import {
   LucideChevronLeft,
   LucideChevronRight,
@@ -10,6 +10,12 @@ import {
   DataTablePageEvent,
   DataTableSortEvent,
 } from './data-table.model';
+
+/** Vị trí menu Thao tác — fixed để không bị cắt bởi overflow của bảng. */
+export type ActionMenuPosition = {
+  top: number;
+  left: number;
+};
 
 @Component({
   selector: 'app-data-table',
@@ -55,7 +61,10 @@ export class DataTable {
   readonly columnVisibility = signal<Record<string, boolean>>({});
   readonly columnPickerOpen = signal(false);
   readonly openActionRowId = signal<unknown | null>(null);
+  readonly actionMenuPosition = signal<ActionMenuPosition | null>(null);
   readonly gotoPageInput = signal('1');
+
+  private static readonly ACTION_MENU_WIDTH = 176;
 
   readonly visibleColumns = computed(() =>
     this.columns().filter((column) => this.columnVisibility()[column.key] !== false),
@@ -166,6 +175,7 @@ export class DataTable {
   toggleColumnPicker(event: MouseEvent): void {
     event.stopPropagation();
     this.openActionRowId.set(null);
+    this.actionMenuPosition.set(null);
     this.columnPickerOpen.update((open) => !open);
   }
 
@@ -173,12 +183,33 @@ export class DataTable {
     event.stopPropagation();
     this.columnPickerOpen.set(false);
     const id = this.rowId(row);
-    this.openActionRowId.update((current) => (current === id ? null : id));
+    if (this.openActionRowId() === id) {
+      this.openActionRowId.set(null);
+      this.actionMenuPosition.set(null);
+      return;
+    }
+    const button = event.currentTarget as HTMLElement;
+    this.openActionRowId.set(id);
+    this.actionMenuPosition.set(this.computeActionMenuPosition(button));
   }
 
   closeMenus(): void {
     this.columnPickerOpen.set(false);
     this.openActionRowId.set(null);
+    this.actionMenuPosition.set(null);
+  }
+
+  /** Giống app-header: menu fixed nên phải đóng bằng document click (click ngoài table). */
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.closeMenus();
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    if (this.openActionRowId() != null || this.columnPickerOpen()) {
+      this.closeMenus();
+    }
   }
 
   setColumnVisible(key: string, visible: boolean): void {
@@ -199,22 +230,22 @@ export class DataTable {
   }
 
   onEditRow(row: Record<string, unknown>): void {
-    this.openActionRowId.set(null);
+    this.closeMenus();
     this.editRow.emit(row);
   }
 
   onLockRow(row: Record<string, unknown>): void {
-    this.openActionRowId.set(null);
+    this.closeMenus();
     this.lockRow.emit(row);
   }
 
   onResetPasswordRow(row: Record<string, unknown>): void {
-    this.openActionRowId.set(null);
+    this.closeMenus();
     this.resetPasswordRow.emit(row);
   }
 
   onDeleteRow(row: Record<string, unknown>): void {
-    this.openActionRowId.set(null);
+    this.closeMenus();
     this.deleteRow.emit(row);
   }
 
@@ -295,5 +326,19 @@ export class DataTable {
 
   private emitSelection(): void {
     this.selectionChange.emit([...this.selectedIds()]);
+  }
+
+  private computeActionMenuPosition(button: HTMLElement): ActionMenuPosition {
+    const rect = button.getBoundingClientRect();
+    const menuHeight = this.rowActions() === 'lock' ? 132 : 88;
+    const gap = 4;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUp = spaceBelow < menuHeight + gap;
+    const top = openUp ? Math.max(8, rect.top - menuHeight - gap) : rect.bottom + gap;
+    const left = Math.min(
+      Math.max(8, rect.right - DataTable.ACTION_MENU_WIDTH),
+      window.innerWidth - DataTable.ACTION_MENU_WIDTH - 8,
+    );
+    return { top, left };
   }
 }

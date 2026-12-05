@@ -4,6 +4,7 @@ import {
   API_RULE_PAGE_PERMISSIONS,
   PERMISSION_PAGE_PERMISSIONS,
   ROLE_PAGE_PERMISSIONS,
+  SESSION_PAGE_PERMISSIONS,
   USER_PAGE_PERMISSIONS,
 } from './core/auth/page-permissions';
 import { authGuard } from './core/guards/auth.guard';
@@ -22,6 +23,8 @@ import { RoleCreate } from './pages/role/role-create/role-create';
 import { RoleDetail } from './pages/role/role-detail/role-detail';
 import { RoleEdit } from './pages/role/role-edit/role-edit';
 import { RoleList } from './pages/role/role-list/role-list';
+import { SessionCreate } from './pages/session/session-create/session-create';
+import { SessionList } from './pages/session/session-list/session-list';
 import { UserCreate } from './pages/user/user-create/user-create';
 import { UserDetail } from './pages/user/user-detail/user-detail';
 import { UserEdit } from './pages/user/user-edit/user-edit';
@@ -126,6 +129,18 @@ export const routes: Routes = [
     component: ApiRuleList,
     canActivate: [authGuard, permissionGuard],
     data: { permissions: [...API_RULE_PAGE_PERMISSIONS] },
+  },
+  {
+    path: 'session/create',
+    component: SessionCreate,
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: [...SESSION_PAGE_PERMISSIONS] },
+  },
+  {
+    path: 'session',
+    component: SessionList,
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: [...SESSION_PAGE_PERMISSIONS] },
   },
   { path: '**', redirectTo: 'login' },
 ];

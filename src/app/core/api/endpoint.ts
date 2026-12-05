@@ -42,4 +42,7 @@ export const Endpoint = {
     update: (id: number) => `/api/api-rules/${id}`,
     delete: (id: number) => `/api/api-rules/${id}`,
   },
+  sessions: {
+    search: '/api/sessions/search',
+  },
 } as const;

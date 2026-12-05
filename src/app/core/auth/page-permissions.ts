@@ -29,3 +29,6 @@ export const API_RULE_PAGE_PERMISSIONS = [
   'API_RULE_UPDATE',
   'API_RULE_DELETE',
 ] as const;
+
+/** Quyền SESSION_VIEW → vào trang phiên sản xuất. */
+export const SESSION_PAGE_PERMISSIONS = ['SESSION_VIEW'] as const;

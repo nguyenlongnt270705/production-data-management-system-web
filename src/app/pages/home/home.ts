@@ -15,6 +15,9 @@ import { ColumnChart } from '../../shared/components/column-chart/column-chart';
   },
 })
 export class Home {
+  /**
+   * Chart mock — wiring data thật (ACTIVE theo line) làm lại khi gắn wizard Save / OCR.
+   */
   readonly headerInfo = {
     model: 'TIVO',
     date: '01/12/2026',

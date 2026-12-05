@@ -84,7 +84,7 @@
     </div>
   </div>
 
-  <div class="min-h-0 flex-1 overflow-auto">
+  <div class="min-h-0 flex-1 overflow-auto" (scroll)="closeMenus()">
     <table class="w-full min-w-max border-collapse text-left text-sm text-[#39465f]">
       <thead class="sticky top-0 z-10 bg-[#f8fafc]">
         <tr class="border-b border-[#cfd6dd]">
@@ -199,7 +199,7 @@
                 </td>
               }
               @if (showActionColumn()) {
-                <td class="relative px-3.5 py-3.5 text-center" (click)="$event.stopPropagation()">
+                <td class="px-3.5 py-3.5 text-center" (click)="$event.stopPropagation()">
                   <button
                     type="button"
                     class="inline-flex size-8 cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent hover:border-[#d0d5dd] hover:bg-white"
@@ -216,9 +216,11 @@
                     />
                   </button>
 
-                  @if (openActionRowId() === rowId(row)) {
+                  @if (openActionRowId() === rowId(row) && actionMenuPosition(); as menuPos) {
                     <div
-                      class="absolute top-[calc(100%-8px)] right-3.5 z-20 w-44 overflow-hidden rounded-[8px] border border-[#cfd6dd] bg-white py-1 shadow-lg"
+                      class="fixed z-50 w-44 overflow-hidden rounded-[8px] border border-[#cfd6dd] bg-white py-1 shadow-lg"
+                      [style.top.px]="menuPos.top"
+                      [style.left.px]="menuPos.left"
                       (click)="$event.stopPropagation()"
                     >
                       <button
