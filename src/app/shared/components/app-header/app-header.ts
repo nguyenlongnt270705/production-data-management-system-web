@@ -163,7 +163,7 @@ export class AppHeader implements OnInit {
       .subscribe({
         next: () => {
           this.changePasswordOpen.set(false);
-          this.toast.success('Thành công', 'Đã đổi mật khẩu.');
+          this.auth.forceReLoginAfterPasswordChange();
         },
         error: (error: unknown) => {
           this.toast.error('Đổi mật khẩu thất bại', readErrorMessage(error));

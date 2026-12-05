@@ -69,7 +69,15 @@ export class AuthService {
 
   changePassword(request: ChangePasswordRequest): Observable<void> {
     const { context } = withHttpErrorSideEffect();
-    return this.api.post<void>(Endpoint.auth.changePassword, request, context);
+    const refreshToken = this.refreshToken();
+    return this.api.post<void>(
+      Endpoint.auth.changePassword,
+      {
+        ...request,
+        ...(refreshToken ? { refreshToken } : {}),
+      },
+      context,
+    );
   }
 
   logout(): void {
@@ -78,6 +86,15 @@ export class AuthService {
       next: () => this.handleLogout(),
       error: () => this.handleLogout(),
     });
+  }
+
+  /**
+   * Sau đổi mật khẩu: session/refresh BE đã hủy — chỉ clear local, không gọi /logout
+   * (tránh 401 SESSION_EXPIRED trên request logout).
+   */
+  forceReLoginAfterPasswordChange(): void {
+    sessionStorage.setItem('authNotice', 'PASSWORD_CHANGED');
+    this.handleLogout();
   }
 
   refresh(): Observable<LoginResponse> {

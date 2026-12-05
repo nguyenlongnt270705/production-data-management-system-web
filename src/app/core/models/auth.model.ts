@@ -21,6 +21,8 @@ export interface LoginResponse {
 export interface ChangePasswordRequest {
   currentPassword: string;
   newPassword: string;
+  /** Gửi kèm để BE thu hồi refresh token khi đổi mật khẩu. */
+  refreshToken?: string;
 }
 
 export interface RoleInfo {

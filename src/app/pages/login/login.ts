@@ -43,6 +43,11 @@ export class Login {
       });
     }
 
+    if (sessionStorage.getItem('authNotice') === 'PASSWORD_CHANGED') {
+      sessionStorage.removeItem('authNotice');
+      this.toast.success('Đã đổi mật khẩu', 'Vui lòng đăng nhập lại bằng mật khẩu mới.');
+    }
+
     const token = this.auth.accessToken();
     if (token && !isJwtExpired(token)) {
       void this.router.navigateByUrl('/home');
