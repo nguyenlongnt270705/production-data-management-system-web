@@ -241,7 +241,7 @@ export class UserEdit implements OnInit {
       .subscribe({
         next: () => {
           this.toast.success('Thành công', 'Đã cập nhật người dùng.');
-          void this.router.navigateByUrl(`/user/${id}`);
+          void this.router.navigateByUrl('/user');
         },
         error: (error: unknown) => {
           this.toast.error('Cập nhật thất bại', readErrorMessage(error));

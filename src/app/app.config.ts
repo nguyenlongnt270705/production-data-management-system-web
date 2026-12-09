@@ -25,6 +25,11 @@ export const appConfig: ApplicationConfig = {
           darkModeSelector: false,
         },
       },
+      // Nhãn thanh nút dưới lịch (DatePicker showButtonBar).
+      translation: {
+        today: 'Hôm nay',
+        clear: 'Xoá',
+      },
     }),
   ],
 };

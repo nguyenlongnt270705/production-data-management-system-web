@@ -114,7 +114,7 @@ export class RoleCreate implements OnInit {
       .subscribe({
         next: (role) => {
           this.toast.success('Thành công', 'Đã tạo vai trò mới.');
-          void this.router.navigateByUrl(`/role/${role.id}`);
+          void this.router.navigateByUrl('/role');
         },
         error: (error: unknown) => {
           this.toast.error('Tạo thất bại', readErrorMessage(error));

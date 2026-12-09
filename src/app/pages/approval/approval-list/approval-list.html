@@ -1,0 +1,176 @@
+<div class="flex h-screen flex-col overflow-hidden bg-slate-50">
+  <app-header />
+  <div class="flex min-h-0 flex-1 overflow-hidden">
+    <app-sidebar />
+    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f4f7fb]">
+      <div
+        class="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-[13px] py-2"
+      >
+        <nav class="flex items-center" aria-label="Breadcrumb">
+          <a
+            routerLink="/home"
+            class="inline-flex size-3 items-center justify-center rounded-[6px] no-underline"
+            aria-label="Trang chủ"
+          >
+            <img
+              class="block size-3 object-contain [filter:brightness(0)_saturate(100%)_invert(46%)_sepia(8%)_saturate(481%)_hue-rotate(169deg)_brightness(94%)_contrast(88%)]"
+              src="assets/icons/home.svg"
+              width="12"
+              height="12"
+              alt=""
+            />
+          </a>
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img
+              class="block size-[14px] object-contain"
+              src="assets/icons/breadcrumb-chevron.svg"
+              width="14"
+              height="14"
+              alt=""
+            />
+          </span>
+          <span class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f]">
+            Sản xuất
+          </span>
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img
+              class="block size-[14px] object-contain"
+              src="assets/icons/breadcrumb-chevron.svg"
+              width="14"
+              height="14"
+              alt=""
+            />
+          </span>
+          <span class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f]">
+            Yêu cầu phê duyệt
+          </span>
+        </nav>
+      </div>
+
+      <div class="flex min-h-0 flex-1 flex-col gap-3 p-3.5">
+        <div
+          class="flex w-full flex-wrap items-end gap-2.5 rounded-[12px] border border-[#cfd6dd] bg-white px-3.5 py-3 shadow-sm"
+        >
+          <label class="flex w-full max-w-[160px] min-w-[120px] flex-col gap-1">
+            <span class="text-xs font-medium text-[#6b7c8f]">Line</span>
+            <app-select
+              [compact]="true"
+              [options]="lineOptions"
+              [ngModel]="searchLine()"
+              (ngModelChange)="onSearchLineChange($event)"
+            />
+          </label>
+
+          <label class="flex w-full max-w-[260px] min-w-[180px] flex-col gap-1">
+            <span class="text-xs font-medium text-[#6b7c8f]">Sản phẩm</span>
+            <div
+              class="flex h-10 overflow-hidden rounded-[8px] border border-[#cfd6dd] focus-within:border-[#08549e]"
+            >
+              <app-input-text
+                class="block min-w-0 flex-1 [&_.kt-form-control]:h-full [&_.kt-form-item]:m-0 [&_.kt-form-item]:h-full [&_.kt-input]:h-full [&_.kt-input]:rounded-none [&_.kt-input]:border-0 [&_.kt-input]:shadow-none [&_.kt-input]:outline-none"
+                placeholder="Tên sản phẩm..."
+                [ngModel]="searchProduct()"
+                (ngModelChange)="onSearchProductChange($event)"
+              />
+            </div>
+          </label>
+
+          <label class="flex w-full max-w-[180px] min-w-[140px] flex-col gap-1">
+            <span class="text-xs font-medium text-[#6b7c8f]">Trạng thái</span>
+            <app-select
+              [compact]="true"
+              [options]="statusOptions"
+              [ngModel]="searchStatus()"
+              (ngModelChange)="searchStatus.set($event); onFilterChange()"
+            />
+          </label>
+        </div>
+
+        <div class="min-h-0 flex-1 overflow-hidden">
+          <app-data-table
+            tableTitle="Yêu cầu phê duyệt"
+            [columns]="columns"
+            [rows]="rows()"
+            [total]="total()"
+            [page]="page()"
+            [pageSize]="pageSize()"
+            [sortField]="sortField()"
+            [sortOrder]="sortOrder()"
+            statusKey="statusCode"
+            rowActions="approve"
+            (pageChange)="onPageChange($event)"
+            (sortChange)="onSortChange($event)"
+            (refresh)="onRefresh()"
+            (rowClick)="onRowClick($event)"
+            (approveRow)="openAction('approve', $event)"
+            (rejectRow)="openAction('reject', $event)"
+            (deleteSelected)="onDeleteSelected($event)"
+          />
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+@if (pendingAction(); as action) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
+    <div
+      class="w-full max-w-[420px] rounded-[12px] border border-[#cfd6dd] bg-white p-5 shadow-xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="approval-action-title"
+    >
+      <h2 id="approval-action-title" class="mb-1 text-base font-semibold text-[#39465f]">
+        {{ action.type === 'approve' ? 'Duyệt yêu cầu' : 'Từ chối yêu cầu' }}
+      </h2>
+      <p class="mb-4 text-sm text-[#6b7c8f]">{{ action.label }}</p>
+
+      @if (action.type === 'reject') {
+        <label class="mb-1 flex flex-col gap-1">
+          <span class="text-xs font-medium text-[#6b7c8f]">
+            Lý do từ chối <span class="text-[#f04438]">(*)</span>
+          </span>
+          <textarea
+            class="min-h-[96px] rounded-[8px] border px-3 py-2 text-sm text-[#39465f] outline-none focus:border-[#08549e]"
+            [class.border-[#f04438]]="rejectReasonTouched() && !rejectReason().trim()"
+            [class.border-[#cfd6dd]]="!(rejectReasonTouched() && !rejectReason().trim())"
+            maxlength="500"
+            [value]="rejectReason()"
+            (input)="rejectReason.set($any($event.target).value)"
+            (blur)="rejectReasonTouched.set(true)"
+          ></textarea>
+          @if (rejectReasonTouched() && !rejectReason().trim()) {
+            <div class="text-xs font-normal text-[#f04438]">Vui lòng nhập lý do từ chối</div>
+          }
+        </label>
+      } @else {
+        <p class="mb-1 text-sm text-[#39465f]">
+          Phiếu sẽ được tạo thành phiên sản xuất. Bạn có chắc muốn duyệt?
+        </p>
+      }
+
+      <div class="mt-4 flex justify-end gap-2">
+        <button
+          type="button"
+          class="cursor-pointer rounded-[6px] border border-[#cfd6dd] bg-white px-3 py-2 text-sm text-[#39465f]"
+          [disabled]="acting()"
+          (click)="closeAction()"
+        >
+          Hủy
+        </button>
+        <button
+          type="button"
+          class="cursor-pointer rounded-[6px] border px-3 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+          [class.border-[#079455]]="action.type === 'approve'"
+          [class.bg-[#079455]]="action.type === 'approve'"
+          [class.border-[#d92d20]]="action.type === 'reject'"
+          [class.bg-[#d92d20]]="action.type === 'reject'"
+          [disabled]="acting()"
+          (click)="confirmAction()"
+        >
+          {{ action.type === 'approve' ? 'Duyệt' : 'Từ chối' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

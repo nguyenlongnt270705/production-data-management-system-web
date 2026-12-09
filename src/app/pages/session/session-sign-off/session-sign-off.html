@@ -1,0 +1,46 @@
+<section class="overflow-hidden rounded-[8px] border border-[#cfd6dd] bg-white shadow-sm">
+  <div class="border-b border-[#cfd6dd] px-4 py-3">
+    <h2 class="text-sm font-semibold text-[#39465f]">3. Xác nhận cuối ca</h2>
+  </div>
+  <div class="grid grid-cols-2 divide-x divide-[#cfd6dd]">
+    <!-- TC: Chốt ca -->
+    <div class="flex min-h-[120px] flex-col items-center gap-2 px-4 pt-3 pb-4 text-center">
+      <p class="text-sm font-semibold text-[#111827]">TC xác nhận</p>
+      @if (tc(); as signed) {
+        <span
+          class="inline-flex items-center gap-1 rounded-full bg-[#ecfdf3] px-2.5 py-0.5 text-xs font-semibold text-[#027a48]"
+        >
+          <span aria-hidden="true">✓</span>
+          Đã chốt ca
+        </span>
+        <p class="text-base font-semibold text-[#111827]">{{ signed.name }}</p>
+        @if (signed.email) {
+          <p class="-mt-1.5 text-sm text-[#475467]">{{ signed.email }}</p>
+        }
+        @if (signed.date) {
+          <p class="text-xs text-[#6b7c8f]">{{ signed.date }}</p>
+        }
+      } @else if (!session()) {
+        <p class="text-sm text-[#98a2b3]">Chưa xác nhận</p>
+      } @else if (canClose()) {
+        <button
+          type="button"
+          class="mt-1 cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-4 py-2 text-sm font-medium text-white hover:bg-[#06467f] disabled:cursor-not-allowed disabled:opacity-60"
+          [disabled]="busy()"
+          (click)="closeShift.emit()"
+        >
+          Chốt ca
+        </button>
+        <p class="text-xs text-[#6b7c8f]">Ghi họ tên và email của bạn; chốt rồi không mở lại được</p>
+      } @else {
+        <p class="text-sm text-[#98a2b3]">Chưa chốt ca</p>
+      }
+    </div>
+
+    <!-- ĐC: làm sau -->
+    <div class="flex min-h-[120px] flex-col items-center gap-2 px-4 pt-3 pb-4 text-center">
+      <p class="text-sm font-semibold text-[#111827]">ĐC xác nhận</p>
+      <p class="text-sm text-[#98a2b3]">Chưa xác nhận</p>
+    </div>
+  </div>
+</section>

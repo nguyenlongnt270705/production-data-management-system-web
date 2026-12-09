@@ -1,0 +1,111 @@
+<div class="flex flex-col gap-3" [formGroup]="form()">
+  <div class="flex w-full flex-row gap-3">
+    <label class="flex min-w-0 flex-1 basis-0 flex-col gap-1">
+      <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Ngày</span>
+      <app-date-picker
+        formControlName="productionDate"
+        placeholder="dd/mm/yyyy"
+        [invalid]="isInvalid('productionDate')"
+      />
+    </label>
+    <label class="flex min-w-0 flex-1 basis-0 flex-col gap-1">
+      <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Ca</span>
+      <app-select formControlName="shift" [options]="shiftOptions" />
+    </label>
+  </div>
+
+  <div class="flex w-full flex-row gap-3">
+    <!-- Line (mã) + Nhập line (tên hiện trên chart) chia đôi phần bên trái -->
+    <label class="flex min-w-0 flex-1 basis-0 flex-col gap-1">
+      <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Line</span>
+      <app-select
+        formControlName="lineCode"
+        [options]="lineOptions"
+        placeholder="Chọn line"
+        [invalid]="isInvalid('lineCode')"
+      />
+      @if (isInvalid('lineCode')) {
+        <span class="text-xs text-[#f04438]">Vui lòng chọn line</span>
+      }
+    </label>
+    <label class="flex min-w-0 flex-1 basis-0 flex-col gap-1">
+      <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Nhập line</span>
+      <input
+        type="text"
+        formControlName="lineName"
+        placeholder="Nhập line"
+        maxlength="100"
+        class="box-border h-11 w-full max-w-full min-w-0 rounded-[6px] border bg-white px-3 text-base text-[#111827] outline-none focus:border-[#08549e] disabled:bg-[#f8fafc]"
+        [class.border-[#cfd6dd]]="!isInvalid('lineName')"
+        [class.border-[#f04438]]="isInvalid('lineName')"
+      />
+      @if (isInvalid('lineName')) {
+        <span class="text-xs text-[#f04438]">{{ errorText('lineName', 'Vui lòng nhập line') }}</span>
+      }
+    </label>
+    <label class="flex min-w-0 flex-[2] basis-0 flex-col gap-1">
+      <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Số lượng nhân sự</span>
+      <app-input-number
+        size="lg"
+        align="left"
+        formControlName="manPower"
+        [min]="1"
+        placeholder="Nhập số lượng nhân sự"
+        [invalid]="isInvalid('manPower')"
+      />
+      @if (isInvalid('manPower')) {
+        <span class="text-xs text-[#f04438]">Số lượng nhân sự là số nguyên lớn hơn 0</span>
+      }
+    </label>
+  </div>
+
+  <div class="flex w-full flex-row gap-3">
+    <label class="flex min-w-0 flex-1 basis-0 flex-col gap-1">
+      <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Sản phẩm</span>
+      <input
+        formControlName="productName"
+        class="box-border h-11 w-full max-w-full min-w-0 rounded-[6px] border bg-white px-3 text-base text-[#111827] outline-none focus:border-[#08549e] disabled:bg-[#f8fafc]"
+        [class.border-[#f04438]]="isInvalid('productName')"
+        [class.border-[#cfd6dd]]="!isInvalid('productName')"
+        placeholder="Tên sản phẩm"
+      />
+      @if (isInvalid('productName')) {
+        <span class="text-xs text-[#f04438]">{{ errorText('productName', 'Vui lòng nhập sản phẩm') }}</span>
+      }
+    </label>
+    <label class="flex min-w-0 flex-1 basis-0 flex-col gap-1">
+      <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Lệnh</span>
+      <input
+        formControlName="orderCode"
+        class="box-border h-11 w-full max-w-full min-w-0 rounded-[6px] border bg-white px-3 text-base text-[#111827] outline-none focus:border-[#08549e] disabled:bg-[#f8fafc]"
+        [class.border-[#f04438]]="isInvalid('orderCode')"
+        [class.border-[#cfd6dd]]="!isInvalid('orderCode')"
+        placeholder="Mã lệnh"
+      />
+      @if (isInvalid('orderCode')) {
+        <span class="text-xs text-[#f04438]">{{ errorText('orderCode', 'Vui lòng nhập lệnh') }}</span>
+      }
+    </label>
+  </div>
+
+  <!-- Nhân sự của phiếu: hiện ở khối ảnh màn chart -->
+  <div class="grid w-full grid-cols-5 gap-3">
+    @for (item of staffRoles; track item.role) {
+      <label class="flex min-w-0 flex-col gap-1">
+        <span class="text-xs font-semibold uppercase text-[#6b7c8f]">{{ item.label }}</span>
+        <app-select
+          [formControlName]="item.control"
+          [options]="staffOptions()"
+          [searchable]="true"
+          [panelFixed]="true"
+          searchPlaceholder="Tìm theo mã / họ tên"
+          placeholder="Chọn nhân sự"
+          [invalid]="isInvalid(item.control)"
+        />
+        @if (isInvalid(item.control)) {
+          <span class="text-xs text-[#f04438]">Vui lòng chọn {{ item.label.toLowerCase() }}</span>
+        }
+      </label>
+    }
+  </div>
+</div>

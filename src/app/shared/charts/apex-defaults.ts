@@ -7,6 +7,16 @@ export const CHART_COLORS = {
   grid: '#E5E7EB',
 } as const;
 
+/** Escape text trước khi ghép vào HTML tooltip (nhãn có thể là tên lỗi người dùng gõ). */
+export function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export type ChartSeriesItem = {
   name: string;
   data: number[];

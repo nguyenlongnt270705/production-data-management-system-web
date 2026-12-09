@@ -1,0 +1,158 @@
+<div class="flex h-screen flex-col overflow-hidden bg-slate-50">
+  <app-header />
+  <div class="flex min-h-0 flex-1 overflow-hidden">
+    <app-sidebar />
+    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#eef2f6]">
+      <div
+        class="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-[13px] py-2"
+      >
+        <nav class="flex items-center" aria-label="Breadcrumb">
+          <a routerLink="/home" class="inline-flex size-3 items-center justify-center no-underline" aria-label="Trang chủ">
+            <img
+              class="block size-3 object-contain [filter:brightness(0)_saturate(100%)_invert(46%)_sepia(8%)_saturate(481%)_hue-rotate(169deg)_brightness(94%)_contrast(88%)]"
+              src="assets/icons/home.svg"
+              width="12"
+              height="12"
+              alt=""
+            />
+          </a>
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img class="block size-[14px] object-contain" src="assets/icons/breadcrumb-chevron.svg" width="14" height="14" alt="" />
+          </span>
+          <a routerLink="/session" class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f] no-underline">
+            Phiên sản xuất
+          </a>
+          <span class="inline-flex items-center px-[7px]" aria-hidden="true">
+            <img class="block size-[14px] object-contain" src="assets/icons/breadcrumb-chevron.svg" width="14" height="14" alt="" />
+          </span>
+          <span class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f]">Chi tiết</span>
+        </nav>
+        <div class="flex flex-wrap items-center gap-[7px]">
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]"
+            (click)="close()"
+          >
+            Đóng
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[14px] py-[5.4px] text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+            [disabled]="!loaded() || closed()"
+            [title]="closed() ? 'Phiếu đã chốt ca, không sửa được' : ''"
+            (click)="openEdit()"
+          >
+            Sửa
+          </button>
+        </div>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-auto p-4">
+        @if (loaded()) {
+        <form class="mx-auto flex max-w-[1100px] flex-col gap-4" [formGroup]="form">
+          <!-- Phần 1: thông tin phiếu -->
+          <section class="rounded-[8px] border border-[#cfd6dd] bg-white px-4 py-4 shadow-sm">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold text-[#39465f]">1. Thông tin phiếu</h2>
+              @if (status()) {
+                <span
+                  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                  [class.bg-[#ecfdf3]]="status() === 'ACTIVE'"
+                  [class.text-[#027a48]]="status() === 'ACTIVE'"
+                  [class.bg-[#fef3f2]]="status() !== 'ACTIVE'"
+                  [class.text-[#b42318]]="status() !== 'ACTIVE'"
+                >
+                  {{ statusLabel }}
+                </span>
+              }
+            </div>
+            <div class="flex flex-col gap-3">
+              <app-session-info-fields [form]="form" [staffOptions]="staffOptions()" />
+
+              <div class="flex w-full flex-row gap-3">
+                <label class="flex min-w-0 flex-1 basis-0 flex-col gap-1">
+                  <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Người tạo</span>
+                  <input
+                    formControlName="createdBy"
+                    class="box-border h-11 w-full max-w-full min-w-0 rounded-[6px] border border-[#cfd6dd] bg-[#f8fafc] px-3 text-base text-[#111827] outline-none"
+                  />
+                </label>
+                <label class="flex min-w-0 flex-1 basis-0 flex-col gap-1">
+                  <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Ngày tạo</span>
+                  <input
+                    formControlName="createdDate"
+                    class="box-border h-11 w-full max-w-full min-w-0 rounded-[6px] border border-[#cfd6dd] bg-[#f8fafc] px-3 text-base text-[#111827] outline-none"
+                  />
+                </label>
+              </div>
+
+              <div class="flex w-full flex-row gap-3">
+                <label class="flex min-w-0 flex-1 basis-0 flex-col gap-1">
+                  <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Người sửa</span>
+                  <input
+                    formControlName="modifiedBy"
+                    class="box-border h-11 w-full max-w-full min-w-0 rounded-[6px] border border-[#cfd6dd] bg-[#f8fafc] px-3 text-base text-[#111827] outline-none"
+                  />
+                </label>
+                <label class="flex min-w-0 flex-1 basis-0 flex-col gap-1">
+                  <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Ngày sửa</span>
+                  <input
+                    formControlName="modifiedDate"
+                    class="box-border h-11 w-full max-w-full min-w-0 rounded-[6px] border border-[#cfd6dd] bg-[#f8fafc] px-3 text-base text-[#111827] outline-none"
+                  />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Phần 2: bảng giờ -->
+          <app-session-hours-table [form]="form" />
+
+          <!-- Phần 3: xác nhận cuối ca -->
+          <app-session-sign-off
+            [session]="session()"
+            [canClose]="canClose()"
+            [busy]="closing()"
+            (closeShift)="confirmClose.set(true)"
+          />
+        </form>
+        }
+      </div>
+    </main>
+  </div>
+</div>
+
+@if (confirmClose()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
+    <div
+      class="w-full max-w-[420px] rounded-[12px] border border-[#cfd6dd] bg-white p-5 shadow-xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="session-close-title"
+    >
+      <h2 id="session-close-title" class="mb-4 text-base font-semibold text-[#39465f]">Chốt ca</h2>
+      <p class="mb-1 text-sm text-[#39465f]">
+        Họ tên và email của bạn sẽ được ghi vào phần TC xác nhận. Sau khi chốt, phiếu không sửa được và không mở lại
+        được. Bạn có chắc muốn chốt ca?
+      </p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button
+          type="button"
+          class="cursor-pointer rounded-[6px] border border-[#cfd6dd] bg-white px-3 py-2 text-sm text-[#39465f]"
+          [disabled]="closing()"
+          (click)="cancelCloseShift()"
+        >
+          Hủy
+        </button>
+        <button
+          type="button"
+          class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-3 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+          [disabled]="closing()"
+          (click)="closeShift()"
+        >
+          Chốt ca
+        </button>
+      </div>
+    </div>
+  </div>
+}

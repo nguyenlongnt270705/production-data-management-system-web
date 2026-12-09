@@ -1,15 +1,18 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 
 import { readErrorMessage } from '../../../core/interceptors/interceptor.util';
 import {
-  ProductionType,
+  ProductionSessionDto,
   SESSION_STATUS_LABEL,
   SessionStatus,
   SHIFT_LABEL,
+  Shift,
+  PRODUCTION_LINES,
+  ProductionLine,
 } from '../../../core/models/session.model';
 import { SessionService } from '../../../core/services/session.service';
 import { AppHeader } from '../../../shared/components/app-header/app-header';
@@ -23,13 +26,14 @@ import {
 import { LoadingService } from '../../../shared/components/global-loading-indicator/loading.service';
 import { ToastService } from '../../../shared/components/global-toast/toast.service';
 import { InputText } from '../../../shared/components/input-text/input-text';
+import { AppSelect, AppSelectOption } from '../../../shared/components/select/select';
 import { formatDateTime } from '../session-form.util';
 
 type SessionListRow = Record<string, unknown> & {
   id: number;
   lineCode: string;
   productName: string;
-  productionType: string;
+  orderCode: string;
   productionDate: string;
   shift: string;
   status: string;
@@ -41,7 +45,7 @@ type SessionListRow = Record<string, unknown> & {
 
 @Component({
   selector: 'app-session-list',
-  imports: [AppHeader, AppSidebar, RouterLink, DataTable, InputText, FormsModule],
+  imports: [AppHeader, AppSidebar, RouterLink, DataTable, InputText, AppSelect, FormsModule],
   templateUrl: './session-list.html',
   host: {
     class: 'block h-screen overflow-hidden',
@@ -51,6 +55,7 @@ export class SessionList implements OnInit {
   private readonly sessionService = inject(SessionService);
   private readonly loadingService = inject(LoadingService);
   private readonly toast = inject(ToastService);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchLine$ = new Subject<string>();
   private readonly searchProduct$ = new Subject<string>();
@@ -58,10 +63,10 @@ export class SessionList implements OnInit {
   readonly columns: DataTableColumn[] = [
     { key: 'lineCode', header: 'Line', sortable: true },
     { key: 'productName', header: 'Sản phẩm', sortable: true },
-    { key: 'productionType', header: 'Loại SX' },
+    { key: 'orderCode', header: 'Lệnh' },
     { key: 'productionDate', header: 'Ngày SX', sortable: true },
     { key: 'shift', header: 'Ca' },
-    { key: 'status', header: 'Trạng thái' },
+    { key: 'status', header: 'Trạng thái', statusPill: true },
     { key: 'createdBy', header: 'Người tạo' },
     { key: 'createdDate', header: 'Ngày tạo', sortable: true },
     { key: 'modifiedDate', header: 'Ngày sửa', sortable: true },
@@ -74,9 +79,26 @@ export class SessionList implements OnInit {
   readonly sortField = signal('modifiedDate');
   readonly sortOrder = signal<'ASC' | 'DESC'>('DESC');
   readonly searchLine = signal('');
+
+  readonly lineOptions: AppSelectOption[] = [
+    { value: '', label: 'Tất cả' },
+    ...PRODUCTION_LINES.map((line) => ({ value: line, label: line })),
+  ];
   readonly searchProduct = signal('');
-  readonly searchType = signal<ProductionType | ''>('');
+  readonly searchShift = signal<Shift | ''>('');
   readonly searchStatus = signal<SessionStatus | ''>('');
+
+  readonly shiftOptions: AppSelectOption[] = [
+    { value: '', label: 'Tất cả' },
+    { value: 'DAY', label: SHIFT_LABEL.DAY },
+    { value: 'NIGHT', label: SHIFT_LABEL.NIGHT },
+  ];
+
+  readonly statusOptions: AppSelectOption[] = [
+    { value: '', label: 'Tất cả' },
+    { value: 'ACTIVE', label: SESSION_STATUS_LABEL.ACTIVE },
+    { value: 'INACTIVE', label: SESSION_STATUS_LABEL.INACTIVE },
+  ];
 
   ngOnInit(): void {
     this.searchLine$
@@ -131,20 +153,18 @@ export class SessionList implements OnInit {
     this.loadSessions({ withGlobalLoading: true });
   }
 
-  onRowClick(_row: Record<string, unknown>): void {
-    // Chi tiết session tạm tắt (chỉ còn API search).
+  onRowClick(row: Record<string, unknown>): void {
+    const id = row['id'];
+    if (typeof id === 'number') {
+      void this.router.navigate(['/session', id]);
+    }
   }
 
-  onEditRow(_row: Record<string, unknown>): void {
-    this.toast.warning('Chưa hỗ trợ', 'Sửa phiên sẽ làm lại khi gắn wizard Save.');
-  }
-
-  onDeleteRow(_row: Record<string, unknown>): void {
-    this.toast.warning('Chưa hỗ trợ', 'Xóa phiên sản xuất sẽ làm ở giai đoạn sau.');
-  }
-
-  onDeleteSelected(_ids: unknown[]): void {
-    this.toast.warning('Chưa hỗ trợ', 'Xóa phiên sản xuất sẽ làm ở giai đoạn sau.');
+  onEditRow(row: Record<string, unknown>): void {
+    const id = row['id'];
+    if (typeof id === 'number') {
+      void this.router.navigate(['/session', id, 'edit']);
+    }
   }
 
   private loadSessions(options?: { withGlobalLoading?: boolean }): void {
@@ -156,9 +176,9 @@ export class SessionList implements OnInit {
         pagination: { page: this.page(), size: this.pageSize() },
         sort: { field: this.sortField(), order: this.sortOrder() },
         filter: {
-          lineCode: this.searchLine().trim() || null,
+          lineCode: (this.searchLine() || null) as ProductionLine | null,
           productName: this.searchProduct().trim() || null,
-          productionType: this.searchType() || null,
+          shift: this.searchShift() || null,
           status: this.searchStatus() || null,
         },
       })
@@ -172,19 +192,7 @@ export class SessionList implements OnInit {
       .subscribe({
         next: (response) => {
           this.rows.set(
-            (response.data ?? []).map((session) => ({
-              id: session.id,
-              lineCode: session.lineCode,
-              productName: session.productName,
-              productionType: session.productionType,
-              productionDate: session.productionDate,
-              shift: SHIFT_LABEL[session.shift] ?? session.shift,
-              status: SESSION_STATUS_LABEL[session.status] ?? session.status,
-              statusCode: session.status,
-              createdBy: session.createdBy ?? '',
-              createdDate: formatDateTime(session.createdDate),
-              modifiedDate: formatDateTime(session.modifiedDate),
-            })),
+            (response.data ?? []).map(toRow),
           );
           this.total.set(response.total ?? 0);
         },
@@ -193,4 +201,21 @@ export class SessionList implements OnInit {
         },
       });
   }
+}
+
+function toRow(session: ProductionSessionDto): SessionListRow {
+  return {
+    id: session.id,
+    lineCode: session.lineCode,
+    productName: session.productName,
+    orderCode: session.orderCode,
+    productionDate: session.productionDate,
+    shift: SHIFT_LABEL[session.shift] ?? session.shift,
+    status: SESSION_STATUS_LABEL[session.status] ?? session.status,
+    statusCode: session.status,
+    // Người tạo = trưởng chuyền (maker); createdBy là checker duyệt sinh ra phiên.
+    createdBy: session.makerBy ?? session.createdBy ?? '',
+    createdDate: formatDateTime(session.createdDate),
+    modifiedDate: formatDateTime(session.modifiedDate),
+  };
 }

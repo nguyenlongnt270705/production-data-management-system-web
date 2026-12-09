@@ -43,6 +43,18 @@ export const Endpoint = {
     delete: (id: number) => `/api/api-rules/${id}`,
   },
   sessions: {
+    create: '/api/sessions',
     search: '/api/sessions/search',
+    byId: (id: number) => `/api/sessions/${id}`,
+    close: (id: number) => `/api/sessions/${id}/close`,
+    dashboard: '/api/sessions/dashboard',
+    defectNames: '/api/sessions/defect-names',
+    staffOptions: '/api/sessions/staff-options',
+  },
+  approvals: {
+    search: '/api/approvals/search',
+    byId: (id: number) => `/api/approvals/${id}`,
+    approve: (id: number) => `/api/approvals/${id}/approve`,
+    reject: (id: number) => `/api/approvals/${id}/reject`,
   },
 } as const;

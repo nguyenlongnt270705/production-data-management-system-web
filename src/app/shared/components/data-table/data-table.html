@@ -12,6 +12,7 @@
     <div class="relative flex items-center gap-2.5">
       <span class="text-sm text-[#6b7c8f]">Đã chọn: {{ selectedCount() }}</span>
 
+      @if (bulkDelete()) {
       <button
         type="button"
         class="inline-flex size-[34px] cursor-pointer items-center justify-center rounded-[8px] border transition-colors disabled:cursor-not-allowed disabled:opacity-40"
@@ -38,6 +39,7 @@
           alt=""
         />
       </button>
+      }
 
       <span class="mx-0.5 h-8 w-px shrink-0 bg-[#d0d5dd]" aria-hidden="true"></span>
 
@@ -186,10 +188,12 @@
                   @if (column.statusPill) {
                     <span
                       class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                      [class.bg-[#ecfdf3]]="isActiveStatus(row)"
-                      [class.text-[#027a48]]="isActiveStatus(row)"
-                      [class.bg-[#fef3f2]]="!isActiveStatus(row)"
-                      [class.text-[#b42318]]="!isActiveStatus(row)"
+                      [class.bg-[#ecfdf3]]="statusTone(row) === 'success'"
+                      [class.text-[#027a48]]="statusTone(row) === 'success'"
+                      [class.bg-[#fffaeb]]="statusTone(row) === 'warning'"
+                      [class.text-[#b54708]]="statusTone(row) === 'warning'"
+                      [class.bg-[#fef3f2]]="statusTone(row) === 'danger'"
+                      [class.text-[#b42318]]="statusTone(row) === 'danger'"
                     >
                       {{ cellValue(row, column.key) }}
                     </span>
@@ -223,9 +227,42 @@
                       [style.left.px]="menuPos.left"
                       (click)="$event.stopPropagation()"
                     >
+                      @if (rowActions() === 'approve') {
+                        <button
+                          type="button"
+                          class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#067647] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                          [disabled]="!isPendingRow(row)"
+                          (click)="onApproveRow(row)"
+                        >
+                          <img
+                            class="block size-4 object-contain [filter:brightness(0)_saturate(100%)_invert(39%)_sepia(76%)_saturate(498%)_hue-rotate(95deg)_brightness(92%)_contrast(92%)]"
+                            src="assets/icons/check.svg"
+                            width="16"
+                            height="16"
+                            alt=""
+                          />
+                          Duyệt
+                        </button>
+                        <button
+                          type="button"
+                          class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#b42318] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                          [disabled]="!isPendingRow(row)"
+                          (click)="onRejectRow(row)"
+                        >
+                          <img
+                            class="block size-4 object-contain [filter:brightness(0)_saturate(100%)_invert(36%)_sepia(74%)_saturate(2476%)_hue-rotate(346deg)_brightness(95%)_contrast(93%)]"
+                            src="assets/icons/x.svg"
+                            width="16"
+                            height="16"
+                            alt=""
+                          />
+                          Từ chối
+                        </button>
+                      } @else {
                       <button
                         type="button"
-                        class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#39465f] hover:bg-slate-50"
+                        class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#39465f] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                        [disabled]="rowActions() === 'edit' && !isActiveStatus(row)"
                         (click)="onEditRow(row)"
                       >
                         <img
@@ -270,7 +307,7 @@
                           />
                           {{ isActiveStatus(row) ? 'Khóa' : 'Mở khóa' }}
                         </button>
-                      } @else {
+                      } @else if (rowActions() === 'delete') {
                         <button
                           type="button"
                           class="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#b42318] hover:bg-slate-50"
@@ -285,6 +322,7 @@
                           />
                           Xóa
                         </button>
+                      }
                       }
                     </div>
                   }
@@ -327,12 +365,12 @@
 
       <label class="flex items-center gap-2">
         <span>Đi đến</span>
-        <input
-          type="number"
-          min="1"
-          class="h-8 w-12 rounded border border-[#cfd6dd] px-2 text-center outline-none focus:border-[#08549e]"
+        <app-input-number
+          class="w-12"
+          size="sm"
+          [min]="1"
           [value]="gotoPageInput()"
-          (change)="onGotoPage($any($event.target).value)"
+          (changed)="onGotoPage($event)"
         />
       </label>
 

@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/comm
 import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 
-import { isJwtExpired } from '../auth/jwt.util';
+import { isJwtExpired } from '../utils/jwt.util';
 import { AuthService } from '../services/auth.service';
 import { isForceLogout, skipsAccessToken, skipsRefresh } from './interceptor.util';
 

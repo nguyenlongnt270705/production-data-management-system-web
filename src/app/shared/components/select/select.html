@@ -1,0 +1,78 @@
+<div class="relative w-full">
+  <button
+    type="button"
+    class="flex w-full items-center gap-2 border bg-white px-3 text-left text-[#111827] outline-none focus:border-[#08549e] disabled:cursor-not-allowed disabled:opacity-60"
+    [class.border-[#cfd6dd]]="!invalid()"
+    [class.border-[#f04438]]="invalid()"
+    [class.h-11]="!compact()"
+    [class.h-10]="compact()"
+    [class.rounded-[6px]]="!compact()"
+    [class.rounded-[8px]]="compact()"
+    [class.text-base]="!compact()"
+    [class.text-sm]="compact()"
+    [disabled]="disabled()"
+    [attr.aria-expanded]="open()"
+    (click)="toggle()"
+  >
+    <span class="min-w-0 flex-1 truncate">{{ selectedLabel }}</span>
+    <img
+      class="block size-4 shrink-0 object-contain opacity-70"
+      [src]="open() ? 'assets/icons/chevron-up.svg' : 'assets/icons/chevron-down.svg'"
+      width="16"
+      height="16"
+      alt=""
+    />
+  </button>
+
+  @if (open()) {
+    <ul
+      class="m-0 list-none overflow-auto rounded-[8px] border border-[#cfd6dd] bg-white p-1 shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
+      [class.max-h-60]="!panelFixed()"
+      [class.absolute]="!panelFixed()"
+      [class.top-[calc(100%+4px)]]="!panelFixed()"
+      [class.right-0]="!panelFixed()"
+      [class.left-0]="!panelFixed()"
+      [class.z-30]="!panelFixed()"
+      [class.min-w-[260px]]="searchable() && !panelFixed()"
+      [class.fixed]="panelFixed()"
+      [class.z-50]="panelFixed()"
+      [style.top.px]="panelFixed() ? panelPosition()?.top : null"
+      [style.bottom.px]="panelFixed() ? panelPosition()?.bottom : null"
+      [style.left.px]="panelFixed() ? panelPosition()?.left : null"
+      [style.width.px]="panelFixed() ? panelPosition()?.width : null"
+      [style.max-height.px]="panelFixed() ? panelPosition()?.maxHeight : null"
+      role="listbox"
+    >
+      @if (searchable()) {
+        <li class="sticky -top-1 z-10 -mx-1 -mt-1 mb-1 border-b border-[#eef2f6] bg-white p-1.5">
+          <input
+            type="search"
+            class="block h-8 w-full rounded-[6px] border border-[#cfd6dd] bg-white px-2.5 text-sm text-[#111827] outline-none focus:border-[#08549e]"
+            [placeholder]="searchPlaceholder()"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+            (keydown.enter)="$event.preventDefault()"
+          />
+        </li>
+      }
+      @for (option of filteredOptions(); track option.value) {
+        <li>
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center rounded-[6px] border-0 px-3 py-2 text-left text-sm text-[#111827] disabled:cursor-not-allowed disabled:opacity-40"
+            [disabled]="option.disabled"
+            [class.bg-[#08549e]]="option.value === value()"
+            [class.text-white]="option.value === value()"
+            [class.bg-transparent]="option.value !== value()"
+            [class.hover:bg-[#f4f7fb]]="option.value !== value() && !option.disabled"
+            (click)="select(option)"
+          >
+            {{ option.label }}
+          </button>
+        </li>
+      } @empty {
+        <li class="px-3 py-2 text-sm text-[#98a2b3]">Không tìm thấy</li>
+      }
+    </ul>
+  }
+</div>

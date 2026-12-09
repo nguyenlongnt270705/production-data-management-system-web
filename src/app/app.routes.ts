@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import {
   API_RULE_PAGE_PERMISSIONS,
+  APPROVAL_PAGE_PERMISSIONS,
   PERMISSION_PAGE_PERMISSIONS,
   ROLE_PAGE_PERMISSIONS,
   SESSION_PAGE_PERMISSIONS,
@@ -13,6 +14,8 @@ import { ApiRuleCreate } from './pages/api-rule/api-rule-create/api-rule-create'
 import { ApiRuleDetail } from './pages/api-rule/api-rule-detail/api-rule-detail';
 import { ApiRuleEdit } from './pages/api-rule/api-rule-edit/api-rule-edit';
 import { ApiRuleList } from './pages/api-rule/api-rule-list/api-rule-list';
+import { ApprovalDetail } from './pages/approval/approval-detail/approval-detail';
+import { ApprovalList } from './pages/approval/approval-list/approval-list';
 import { Home } from './pages/home/home';
 import { Login } from './pages/login/login';
 import { PermissionCreate } from './pages/permission/permission-create/permission-create';
@@ -24,6 +27,8 @@ import { RoleDetail } from './pages/role/role-detail/role-detail';
 import { RoleEdit } from './pages/role/role-edit/role-edit';
 import { RoleList } from './pages/role/role-list/role-list';
 import { SessionCreate } from './pages/session/session-create/session-create';
+import { SessionDetail } from './pages/session/session-detail/session-detail';
+import { SessionEdit } from './pages/session/session-edit/session-edit';
 import { SessionList } from './pages/session/session-list/session-list';
 import { UserCreate } from './pages/user/user-create/user-create';
 import { UserDetail } from './pages/user/user-detail/user-detail';
@@ -134,6 +139,18 @@ export const routes: Routes = [
     path: 'session/create',
     component: SessionCreate,
     canActivate: [authGuard, permissionGuard],
+    data: { permissions: ['SESSION_CREATE'] },
+  },
+  {
+    path: 'session/:id/edit',
+    component: SessionEdit,
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: [...SESSION_PAGE_PERMISSIONS] },
+  },
+  {
+    path: 'session/:id',
+    component: SessionDetail,
+    canActivate: [authGuard, permissionGuard],
     data: { permissions: [...SESSION_PAGE_PERMISSIONS] },
   },
   {
@@ -141,6 +158,18 @@ export const routes: Routes = [
     component: SessionList,
     canActivate: [authGuard, permissionGuard],
     data: { permissions: [...SESSION_PAGE_PERMISSIONS] },
+  },
+  {
+    path: 'approval/:id',
+    component: ApprovalDetail,
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: [...APPROVAL_PAGE_PERMISSIONS] },
+  },
+  {
+    path: 'approval',
+    component: ApprovalList,
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: [...APPROVAL_PAGE_PERMISSIONS] },
   },
   { path: '**', redirectTo: 'login' },
 ];

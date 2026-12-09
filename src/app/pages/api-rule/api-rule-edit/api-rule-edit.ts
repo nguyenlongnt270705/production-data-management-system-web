@@ -126,7 +126,7 @@ export class ApiRuleEdit implements OnInit {
       .subscribe({
         next: () => {
           this.toast.success('Thành công', 'Đã cập nhật cấu hình API.');
-          void this.router.navigateByUrl(`/api-rule/${id}`);
+          void this.router.navigateByUrl('/api-rule');
         },
         error: (error: unknown) => {
           this.toast.error('Cập nhật thất bại', readErrorMessage(error));

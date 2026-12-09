@@ -1,0 +1,246 @@
+<!-- Bảng giờ dùng chung (tạo / sửa / chi tiết / phê duyệt). Form disabled → chỉ xem. -->
+<section [formGroup]="form()" class="overflow-hidden rounded-[8px] border border-[#cfd6dd] bg-white shadow-sm">
+  <div class="border-b border-[#cfd6dd] px-4 py-3">
+    <h2 class="text-sm font-semibold text-[#39465f]">2. Sản lượng theo giờ</h2>
+  </div>
+
+  <!-- Lũy kế tổng: nằm ngoài vùng cuộn nên luôn hiện, căn giữa -->
+  <div
+    class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-b border-[#cfd6dd] bg-[#f4f7fb] px-4 py-2.5"
+    aria-live="polite"
+  >
+    <span class="text-sm font-medium text-[#39465f]">Lũy kế tổng</span>
+    @for (cell of totals; track cell.label) {
+      <span class="inline-flex items-baseline gap-1.5 text-sm text-[#39465f]">
+        <span class="font-medium">{{ cell.label }}</span>
+        <span
+          class="min-w-[2ch] text-base font-bold tabular-nums"
+          [class.text-[#08549e]]="cell.tone === 'actual'"
+          [class.text-[#b42318]]="cell.tone === 'defect'"
+          >{{ cell.value }}</span
+        >
+      </span>
+    }
+  </div>
+
+  <datalist [id]="datalistId">
+    @for (name of defectSuggestions(); track name) {
+      <option [value]="name"></option>
+    }
+  </datalist>
+
+  <!-- Cuộn trong khung (cả 2 chiều) để tiêu đề cột dính trên, cột Giờ dính trái -->
+  <div appDragScroll class="max-h-[65vh] overflow-auto overscroll-contain [scrollbar-gutter:stable]">
+    <table class="slip-hour-table w-max min-w-full text-[13px] text-[#111827]">
+      <thead>
+        <tr class="bg-[#f4f7fb]">
+          <th
+            class="slip-hour-sticky border-t-0 border-b border-[#cfd6dd] bg-[#f4f7fb] px-2 py-2 text-center font-bold whitespace-nowrap"
+          >
+            Giờ
+          </th>
+          @for (col of slColIndexes; track col) {
+            <th class="border border-[#cfd6dd] p-0 text-center align-top font-normal">
+              <!-- Hàng 1: SL + công đoạn (trái) · KH ngày (phải) -->
+              <div class="flex items-center justify-between gap-2 px-1.5 py-1.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="shrink-0 font-bold">SL</span>
+                  <div class="w-[96px]">
+                    <app-select
+                      [formControlName]="stageName(col)"
+                      [options]="stageOptions(col)"
+                      [compact]="true"
+                      [panelFixed]="true"
+                      placeholder="Chọn"
+                    />
+                  </div>
+                </div>
+                <label class="flex items-center gap-1.5">
+                  <span class="shrink-0 text-xs font-semibold whitespace-nowrap text-[#39465f]">KH ngày</span>
+                  <app-input-number
+                    class="w-[72px]"
+                    [formControlName]="dailyPlanName(col)"
+                    [invalid]="isHeaderInvalid(dailyPlanName(col))"
+                  />
+                </label>
+              </div>
+              <!-- Hàng 2 (sau kẻ ngang): tiêu đề 3 ô, căn đúng giữa từng ô bên dưới -->
+              <div class="flex gap-1 border-t border-[#cfd6dd] p-1 py-1.5 text-[11px] font-semibold text-[#6b7c8f]">
+                <span class="w-[68px] text-center">KH</span>
+                <span class="w-[92px] text-center">Thực tế</span>
+                <span class="w-[56px] text-center">Lỗi</span>
+                <span class="w-6 shrink-0"></span>
+              </div>
+            </th>
+          }
+          <th class="border border-[#cfd6dd] px-2 py-2 text-center font-bold whitespace-nowrap">Vấn đề phát sinh</th>
+          <th class="border border-[#cfd6dd] px-2 py-2 text-center font-bold whitespace-nowrap">Downtime</th>
+          <th class="border border-[#cfd6dd] px-2 py-2 text-center font-bold whitespace-nowrap">Nguyên nhân</th>
+          <th class="border border-[#cfd6dd] px-2 py-2 text-center font-bold whitespace-nowrap">Hành động khắc phục</th>
+          <th class="slip-col-last border border-[#cfd6dd] px-2 py-2 text-center font-bold whitespace-nowrap">Kết quả</th>
+        </tr>
+      </thead>
+      <tbody formArrayName="hours">
+        @for (ctrl of hours.controls; track $index; let i = $index) {
+          <tr class="bg-white" [formGroupName]="i">
+            <td
+              class="slip-hour-sticky border-b border-[#cfd6dd] bg-white px-2 py-1.5 text-center font-semibold whitespace-nowrap"
+            >
+              {{ slotLabel(i) }}
+            </td>
+            @for (col of slColIndexes; track col) {
+              <td class="border border-[#cfd6dd] p-1">
+                <div class="flex items-center gap-1">
+                  <!-- KH giờ: nhập tay -->
+                  <app-input-number
+                    class="w-[68px] shrink-0"
+                    variant="cell"
+                    [formControlName]="planName(col)"
+                    title="Kế hoạch giờ"
+                    [invalid]="isCellInvalid(i, planName(col))"
+                  />
+                  <app-input-number
+                    class="w-[92px] shrink-0"
+                    variant="cell"
+                    [formControlName]="slValueName(col)"
+                    title="Sản lượng thực tế"
+                    [invalid]="isCellInvalid(i, slValueName(col))"
+                  />
+                  <!-- Số lỗi: gõ tay, độc lập với danh sách tên lỗi -->
+                  <app-input-number
+                    class="w-[56px] shrink-0"
+                    variant="cell"
+                    [formControlName]="defectQtyName(col)"
+                    title="Số lỗi"
+                    inputClass="!text-[#b42318]"
+                    [invalid]="isCellInvalid(i, defectQtyName(col))"
+                  />
+                  @if (!readonly) {
+                    <button
+                      type="button"
+                      class="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[4px] hover:bg-[#fef3f2] hover:text-[#b42318] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                      [class.text-[#b42318]]="hasNamedDefects(i, col)"
+                      [class.text-[#6b7c8f]]="!hasNamedDefects(i, col)"
+                      [disabled]="!stageOf(col)"
+                      [attr.aria-label]="'Thêm tên lỗi ' + (stageOf(col) ?? col) + ' khung ' + slotLabel(i)"
+                      [title]="stageOf(col) ? 'Thêm tên lỗi' : 'Chọn công đoạn trước'"
+                      (click)="addDefect(i, col)"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="block size-4 bg-current"
+                        style="mask: url(assets/icons/plus.svg) center / contain no-repeat; -webkit-mask: url(assets/icons/plus.svg) center / contain no-repeat"
+                      ></span>
+                    </button>
+                  } @else {
+                    <span class="w-6 shrink-0"></span>
+                  }
+                </div>
+              </td>
+            }
+            <td class="border border-[#cfd6dd] p-1">
+              <textarea
+                formControlName="issue"
+                rows="2"
+                class="block min-h-[52px] w-[260px] resize-y rounded-[4px] border-0 bg-[#fafbfc] px-2 py-1.5 text-sm outline-none focus:bg-[#eff6ff]"
+              ></textarea>
+            </td>
+            <td class="border border-[#cfd6dd] p-1">
+              <textarea
+                formControlName="downtime"
+                rows="2"
+                class="block min-h-[52px] w-[140px] resize-y rounded-[4px] border-0 bg-[#fafbfc] px-2 py-1.5 text-sm outline-none focus:bg-[#eff6ff]"
+              ></textarea>
+            </td>
+            <td class="border border-[#cfd6dd] p-1">
+              <textarea
+                formControlName="cause"
+                rows="2"
+                class="block min-h-[52px] w-[240px] resize-y rounded-[4px] border-0 bg-[#fafbfc] px-2 py-1.5 text-sm outline-none focus:bg-[#eff6ff]"
+              ></textarea>
+            </td>
+            <td class="border border-[#cfd6dd] p-1">
+              <textarea
+                formControlName="correctiveAction"
+                rows="2"
+                class="block min-h-[52px] w-[260px] resize-y rounded-[4px] border-0 bg-[#fafbfc] px-2 py-1.5 text-sm outline-none focus:bg-[#eff6ff]"
+              ></textarea>
+            </td>
+            <td class="slip-col-last border border-[#cfd6dd] p-1">
+              <textarea
+                formControlName="result"
+                rows="2"
+                class="block min-h-[52px] w-[200px] resize-y rounded-[4px] border-0 bg-[#fafbfc] px-2 py-1.5 text-sm outline-none focus:bg-[#eff6ff]"
+              ></textarea>
+            </td>
+          </tr>
+
+          <!-- Danh sách lỗi của giờ này, xếp dưới đúng cột SL -->
+          @if (isExpanded(i)) {
+            <tr class="bg-[#fef3f2]" [formGroupName]="i">
+              <td
+                class="slip-hour-sticky border-b border-[#cfd6dd] bg-[#fef3f2] px-2 py-1.5 text-center text-xs font-semibold whitespace-nowrap text-[#b42318]"
+              >
+                Lỗi
+              </td>
+              @for (col of slColIndexes; track col) {
+                <td class="relative border border-[#cfd6dd] p-1 pr-2.5 align-top" [formArrayName]="defectsName(col)">
+                  <!-- Mặc định rộng bằng ô giờ phía trên (nút × thẳng hàng nút +); kéo mép phải để nới cả cột -->
+                  <div class="flex flex-col gap-1" [style.width.px]="defectWidth(col)">
+                    @for (defect of defects(i, col).controls; track defect; let d = $index) {
+                      <div class="flex items-center gap-1" [formGroupName]="d">
+                        <input
+                          formControlName="name"
+                          [attr.list]="datalistId"
+                          placeholder="Tên lỗi"
+                          maxlength="150"
+                          class="block h-8 min-w-0 flex-1 rounded-[4px] border bg-white px-2 text-sm outline-none focus:border-[#08549e]"
+                          [class.border-[#f04438]]="isDefectInvalid(i, col, d, 'name')"
+                          [class.border-[#cfd6dd]]="!isDefectInvalid(i, col, d, 'name')"
+                        />
+                        <app-input-number
+                          class="w-[60px] shrink-0"
+                          size="sm"
+                          formControlName="qty"
+                          [min]="1"
+                          placeholder="SL"
+                          [invalid]="isDefectInvalid(i, col, d, 'qty')"
+                        />
+                        @if (!readonly) {
+                          <button
+                            type="button"
+                            class="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-base text-[#6b7c8f] hover:bg-white hover:text-[#b42318]"
+                            aria-label="Xóa lỗi"
+                            title="Xóa lỗi"
+                            (click)="removeDefect(i, col, d)"
+                          >
+                            ×
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                  <span
+                    data-no-drag
+                    role="separator"
+                    aria-orientation="vertical"
+                    title="Kéo để nới rộng ô tên lỗi · nhấp đúp để về mặc định"
+                    class="group absolute inset-y-0 right-0 flex w-2.5 cursor-col-resize touch-none justify-center"
+                    (pointerdown)="onDefectResizeStart($event, col)"
+                    (pointermove)="onDefectResizeMove($event, col)"
+                    (pointerup)="onDefectResizeEnd($event)"
+                    (pointercancel)="onDefectResizeEnd($event)"
+                    (dblclick)="resetDefectWidth(col)"
+                  >
+                    <span class="my-1.5 w-[3px] rounded-full bg-[#f4b4ae] group-hover:bg-[#b42318]"></span>
+                  </span>
+                </td>
+              }
+              <td class="slip-col-last border border-[#cfd6dd]" colspan="5"></td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

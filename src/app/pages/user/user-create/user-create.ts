@@ -237,7 +237,7 @@ export class UserCreate implements OnInit {
       .subscribe({
         next: (user) => {
           this.toast.success('Thành công', 'Đã tạo người dùng mới.');
-          void this.router.navigateByUrl(`/user/${user.id}`);
+          void this.router.navigateByUrl('/user');
         },
         error: (error: unknown) => {
           this.toast.error('Tạo thất bại', readErrorMessage(error));

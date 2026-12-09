@@ -56,17 +56,17 @@
         <div class="flex flex-wrap items-center gap-[7px]">
           <button
             type="button"
-            class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[11px] py-[5.4px] text-sm text-white"
-            (click)="openEdit()"
-          >
-            Sửa
-          </button>
-          <button
-            type="button"
             class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]"
             (click)="close()"
           >
             Đóng
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[11px] py-[5.4px] text-sm text-white"
+            (click)="openEdit()"
+          >
+            Sửa
           </button>
         </div>
       </div>
@@ -201,6 +201,7 @@
               heading="Ảnh đại diện"
               [initialUrl]="avatarUrl()"
               [readonly]="true"
+              [required]="true"
             />
           </div>
         </div>

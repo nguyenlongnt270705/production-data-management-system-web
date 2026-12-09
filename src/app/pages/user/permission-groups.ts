@@ -24,6 +24,11 @@ const PERMISSION_GROUP_ORDER: { key: string; label: string; match: (code: string
     label: 'Phiên sản xuất',
     match: (code) => code.startsWith('SESSION_'),
   },
+  {
+    key: 'approval',
+    label: 'Phê duyệt',
+    match: (code) => code.startsWith('APPROVAL_'),
+  },
 ];
 
 export function groupPermissions(items: PermissionDto[]): PermissionGroup[] {

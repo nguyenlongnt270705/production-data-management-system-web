@@ -10,6 +10,7 @@ import {
   DataTablePageEvent,
   DataTableSortEvent,
 } from './data-table.model';
+import { AppInputNumber } from '../input-number/input-number';
 
 /** Vị trí menu Thao tác — fixed để không bị cắt bởi overflow của bảng. */
 export type ActionMenuPosition = {
@@ -19,7 +20,7 @@ export type ActionMenuPosition = {
 
 @Component({
   selector: 'app-data-table',
-  imports: [LucideChevronLeft, LucideChevronRight, LucideRefreshCw],
+  imports: [LucideChevronLeft, LucideChevronRight, LucideRefreshCw, AppInputNumber],
   templateUrl: './data-table.html',
   host: {
     class: 'flex min-h-0 flex-1 flex-col',
@@ -39,8 +40,15 @@ export class DataTable {
   readonly pageSize = input<number>(10);
   readonly pageSizeOptions = input<number[]>([10, 20, 50, 100]);
   readonly showActionColumn = input<boolean>(true);
-  /** `lock` = Sửa + Khóa/Mở khóa (user); `delete` = Sửa + Xóa (role). */
-  readonly rowActions = input<'lock' | 'delete'>('lock');
+  /**
+   * `lock` = Sửa + Đặt lại MK + Khóa/Mở khóa (user); `toggle` = Sửa + Khóa/Mở khóa (dữ liệu cần trace, không xóa);
+   * `delete` = Sửa + Xóa (role);
+   * `approve` = 2 nút Duyệt / Từ chối, chỉ bật khi status (statusKey) = PENDING.
+   */
+  /** lock: Sửa + Đặt lại MK + Khóa; edit: chỉ Sửa (mờ khi dòng INACTIVE); delete: Sửa + Xóa; approve: Duyệt + Từ chối. */
+  readonly rowActions = input<'lock' | 'edit' | 'delete' | 'approve'>('lock');
+  /** Nút xóa hàng loạt trên thanh tiêu đề bảng. */
+  readonly bulkDelete = input(true);
   readonly sortField = input<string | null>(null);
   readonly sortOrder = input<'ASC' | 'DESC'>('ASC');
   /** Tăng giá trị để xóa selection (sau xóa hàng loạt). */
@@ -55,6 +63,8 @@ export class DataTable {
   readonly lockRow = output<Record<string, unknown>>();
   readonly resetPasswordRow = output<Record<string, unknown>>();
   readonly deleteRow = output<Record<string, unknown>>();
+  readonly approveRow = output<Record<string, unknown>>();
+  readonly rejectRow = output<Record<string, unknown>>();
   readonly refresh = output<void>();
 
   readonly selectedIds = signal<Set<unknown>>(new Set());
@@ -62,7 +72,7 @@ export class DataTable {
   readonly columnPickerOpen = signal(false);
   readonly openActionRowId = signal<unknown | null>(null);
   readonly actionMenuPosition = signal<ActionMenuPosition | null>(null);
-  readonly gotoPageInput = signal('1');
+  readonly gotoPageInput = signal<number | null>(1);
 
   private static readonly ACTION_MENU_WIDTH = 176;
 
@@ -109,7 +119,7 @@ export class DataTable {
     });
 
     effect(() => {
-      this.gotoPageInput.set(String(this.page()));
+      this.gotoPageInput.set(this.page());
     });
 
     effect(() => {
@@ -130,7 +140,19 @@ export class DataTable {
   }
 
   isActiveStatus(row: Record<string, unknown>): boolean {
-    return String(row[this.statusKey()] ?? '').toUpperCase() === 'ACTIVE';
+    return this.statusTone(row) === 'success';
+  }
+
+  /** Tone pill theo mã trạng thái (statusKey, mặc định `status`). */
+  statusTone(row: Record<string, unknown>): 'success' | 'warning' | 'danger' {
+    const code = String(row[this.statusKey()] ?? '').toUpperCase();
+    if (code === 'ACTIVE' || code === 'APPROVED') {
+      return 'success';
+    }
+    if (code === 'PENDING') {
+      return 'warning';
+    }
+    return 'danger';
   }
 
   rowId(row: Record<string, unknown>): unknown {
@@ -249,6 +271,20 @@ export class DataTable {
     this.deleteRow.emit(row);
   }
 
+  onApproveRow(row: Record<string, unknown>): void {
+    this.closeMenus();
+    this.approveRow.emit(row);
+  }
+
+  onRejectRow(row: Record<string, unknown>): void {
+    this.closeMenus();
+    this.rejectRow.emit(row);
+  }
+
+  isPendingRow(row: Record<string, unknown>): boolean {
+    return row[this.statusKey()] === 'PENDING';
+  }
+
   onRefresh(): void {
     this.refresh.emit();
   }
@@ -298,13 +334,12 @@ export class DataTable {
     this.emitPage(this.page() + 1, this.pageSize());
   }
 
-  onGotoPage(raw: string): void {
-    this.gotoPageInput.set(raw);
-    const parsed = Number.parseInt(raw, 10);
-    if (Number.isNaN(parsed)) {
+  onGotoPage(value: number | null): void {
+    this.gotoPageInput.set(value);
+    if (value === null) {
       return;
     }
-    const page = Math.min(Math.max(parsed, 1), this.totalPages());
+    const page = Math.min(Math.max(value, 1), this.totalPages());
     this.emitPage(page, this.pageSize());
   }
 

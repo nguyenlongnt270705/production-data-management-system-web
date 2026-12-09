@@ -32,3 +32,6 @@ export const API_RULE_PAGE_PERMISSIONS = [
 
 /** Quyền SESSION_VIEW → vào trang phiên sản xuất. */
 export const SESSION_PAGE_PERMISSIONS = ['SESSION_VIEW'] as const;
+
+/** Quyền APPROVAL_VIEW → vào trang yêu cầu phê duyệt. */
+export const APPROVAL_PAGE_PERMISSIONS = ['APPROVAL_VIEW'] as const;

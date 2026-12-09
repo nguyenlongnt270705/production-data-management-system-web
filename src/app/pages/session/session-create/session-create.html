@@ -2,13 +2,19 @@
   <app-header />
   <div class="flex min-h-0 flex-1 overflow-hidden">
     <app-sidebar />
-    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f4f7fb]">
+    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#eef2f6]">
       <div
         class="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-[13px] py-2"
       >
         <nav class="flex items-center" aria-label="Breadcrumb">
           <a routerLink="/home" class="inline-flex size-3 items-center justify-center no-underline" aria-label="Trang chủ">
-            <img class="block size-3 object-contain [filter:brightness(0)_saturate(100%)_invert(46%)_sepia(8%)_saturate(481%)_hue-rotate(169deg)_brightness(94%)_contrast(88%)]" src="assets/icons/home.svg" width="12" height="12" alt="" />
+            <img
+              class="block size-3 object-contain [filter:brightness(0)_saturate(100%)_invert(46%)_sepia(8%)_saturate(481%)_hue-rotate(169deg)_brightness(94%)_contrast(88%)]"
+              src="assets/icons/home.svg"
+              width="12"
+              height="12"
+              alt=""
+            />
           </a>
           <span class="inline-flex items-center px-[7px]" aria-hidden="true">
             <img class="block size-[14px] object-contain" src="assets/icons/breadcrumb-chevron.svg" width="14" height="14" alt="" />
@@ -22,203 +28,39 @@
           <span class="rounded-[6px] text-[14px] leading-5 font-normal text-[#39465f]">Thêm mới</span>
         </nav>
         <div class="flex flex-wrap items-center gap-[7px]">
-          @if (!isFirstStep()) {
-            <button type="button" class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]" [disabled]="submitting()" (click)="prevStep()">
-              Quay lại
-            </button>
-          }
-          @if (canGoNext()) {
-            <button type="button" class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[11px] py-[5.4px] text-sm text-white" (click)="nextStep()">
-              Tiếp
-            </button>
-          }
-          <button type="button" class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]" (click)="close()">
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]"
+            (click)="close()"
+          >
             Đóng
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[14px] py-[5.4px] text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+            [disabled]="submitting()"
+            (click)="submit()"
+          >
+            Lưu
           </button>
         </div>
       </div>
 
-      <div class="min-h-0 flex-1 overflow-auto p-3.5">
-        <div class="mx-auto mb-3 flex min-w-0 max-w-5xl flex-wrap gap-2">
-          @for (step of steps; track step.key; let i = $index) {
-            <div
-              class="rounded-[8px] px-2.5 py-1.5 text-xs font-medium"
-              [class.bg-[#08549e]]="i === stepIndex() && !isStepDisabled(i)"
-              [class.text-white]="i === stepIndex() && !isStepDisabled(i)"
-              [class.bg-white]="i !== stepIndex() || isStepDisabled(i)"
-              [class.text-[#98a2b3]]="isStepDisabled(i)"
-              [class.text-[#6b7c8f]]="i !== stepIndex() && !isStepDisabled(i)"
-              [class.border]="i !== stepIndex() || isStepDisabled(i)"
-              [class.border-[#cfd6dd]]="i !== stepIndex() || isStepDisabled(i)"
-              [class.opacity-50]="isStepDisabled(i)"
-            >
-              {{ i + 1 }}. {{ step.label }}
+      <div class="min-h-0 flex-1 overflow-auto p-4">
+        <form class="mx-auto flex max-w-[1100px] flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
+          <!-- Phần 1: thông tin phiếu -->
+          <section class="rounded-[8px] border border-[#cfd6dd] bg-white px-4 py-4 shadow-sm">
+            <h2 class="mb-3 text-sm font-semibold text-[#39465f]">1. Thông tin phiếu</h2>
+            <div class="flex flex-col gap-3">
+              <app-session-info-fields [form]="form" [staffOptions]="staffOptions()" />
             </div>
-          }
-        </div>
+          </section>
 
-        @if (stepIndex() === 0) {
-          <form class="mx-auto min-w-0 max-w-5xl rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-4 shadow-sm" [formGroup]="form" (ngSubmit)="nextStep()">
-            <h2 class="mb-3 text-base font-semibold text-[#39465f]">Thông tin & kế hoạch</h2>
-            <p class="mb-3 text-xs text-[#6b7c8f]">Chưa ghi DB. Chỉ lưu khi bấm Lưu ở bước preview chart.</p>
-            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-[#6b7c8f]">Loại sản xuất</span>
-                <select formControlName="productionType" class="h-10 rounded-[8px] border border-[#cfd6dd] px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]">
-                  <option value="SMT">SMT</option>
-                  <option value="PCBA">PCBA</option>
-                  <option value="ASM">ASM</option>
-                </select>
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-[#6b7c8f]">Line</span>
-                <input formControlName="lineCode" class="h-10 rounded-[8px] border border-[#cfd6dd] px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]" placeholder="SMT1 / PCBA1 / ASM1" />
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-[#6b7c8f]">Ngày sản xuất</span>
-                <app-date-picker formControlName="productionDate" placeholder="dd/mm/yyyy" [invalid]="productionDateInvalid()" />
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-[#6b7c8f]">Ca</span>
-                <select formControlName="shift" class="h-10 rounded-[8px] border border-[#cfd6dd] px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]">
-                  <option value="DAY">Ca ngày</option>
-                  <option value="NIGHT">Ca đêm</option>
-                </select>
-              </label>
-              <label class="flex flex-col gap-1 md:col-span-2">
-                <span class="text-xs font-medium text-[#6b7c8f]">Sản phẩm</span>
-                <input formControlName="productName" class="h-10 rounded-[8px] border border-[#cfd6dd] px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]" />
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-[#6b7c8f]">Lệnh rút gọn</span>
-                <input formControlName="orderCodeShort" class="h-10 rounded-[8px] border border-[#cfd6dd] px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]" />
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-[#6b7c8f]">Lệnh đầy đủ</span>
-                <input formControlName="orderCodeFull" class="h-10 rounded-[8px] border border-[#cfd6dd] px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]" />
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-[#6b7c8f]">Ngày bắt đầu lệnh</span>
-                <app-date-picker formControlName="orderStartDate" placeholder="dd/mm/yyyy" [invalid]="orderStartDateInvalid()" />
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-[#6b7c8f]">Kế hoạch tổng lệnh</span>
-                <input type="number" formControlName="orderPlanTotal" class="h-10 rounded-[8px] border border-[#cfd6dd] px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]" />
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-[#6b7c8f]">Loại mẫu</span>
-                <select formControlName="templateType" class="h-10 rounded-[8px] border border-[#cfd6dd] px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]">
-                  <option value="FIXED">Cố định (in sẵn)</option>
-                  <option value="FREE">Tự do (cột trống)</option>
-                </select>
-              </label>
-            </div>
+          <!-- Phần 2: bảng giờ -->
+          <app-session-hours-table [form]="form" [defectSuggestions]="defectSuggestions()" />
 
-            <div class="mt-5 flex items-center justify-between gap-2">
-              <h3 class="text-sm font-semibold text-[#39465f]">Công đoạn & kế hoạch</h3>
-              <button type="button" class="cursor-pointer rounded-[6px] border border-[#08549e] bg-white px-3 py-1.5 text-sm text-[#08549e]" (click)="addProcess()">
-                Thêm công đoạn
-              </button>
-            </div>
-
-            <div class="mt-3 flex flex-col gap-3" formArrayName="processes">
-              @for (process of processes.controls; track $index; let i = $index) {
-                <div class="rounded-[10px] border border-[#e4e9ef] p-3" [formGroupName]="i">
-                  <div class="mb-2 flex items-center justify-between gap-2">
-                    <span class="text-sm font-medium text-[#39465f]">Công đoạn {{ i + 1 }}</span>
-                    <button type="button" class="cursor-pointer border-0 bg-transparent text-sm text-[#f04438] disabled:opacity-40" [disabled]="processes.length <= 1" (click)="removeProcess(i)">
-                      Xóa
-                    </button>
-                  </div>
-                  <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
-                    <label class="flex flex-col gap-1">
-                      <span class="text-xs text-[#6b7c8f]">Tên công đoạn</span>
-                      <input formControlName="processName" class="h-9 rounded-[8px] border border-[#cfd6dd] px-2 text-sm outline-none focus:border-[#08549e]" />
-                    </label>
-                    <label class="flex flex-col gap-1">
-                      <span class="text-xs text-[#6b7c8f]">Kế hoạch <span class="font-normal">(tổng giờ)</span></span>
-                      <input
-                        type="number"
-                        formControlName="dailyPlan"
-                        readonly
-                        class="h-9 rounded-[8px] border border-[#cfd6dd] bg-[#f4f7fb] px-2 text-sm text-[#39465f] outline-none"
-                      />
-                    </label>
-                  </div>
-                  <div class="mt-3">
-                    <span class="mb-1.5 block text-xs font-medium text-[#6b7c8f]">Kế hoạch giờ</span>
-                    <div class="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6" formArrayName="hourlyPlans">
-                      @for (slot of hourSlotLabels(); track slot; let h = $index) {
-                        <label class="flex flex-col gap-1">
-                          <span class="text-[11px] leading-tight text-[#6b7c8f]">{{ slot }}</span>
-                          <input type="number" [formControlName]="h" class="h-8 rounded-[6px] border border-[#cfd6dd] px-1.5 text-sm outline-none focus:border-[#08549e]" />
-                        </label>
-                      }
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-          </form>
-        }
-
-        @if (stepIndex() === 1) {
-          <div class="mx-auto flex min-w-0 max-w-5xl flex-col gap-3">
-            <div class="rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-4 shadow-sm">
-              <h2 class="mb-1 text-base font-semibold text-[#39465f]">Ảnh phiếu</h2>
-              <p class="m-0 text-sm text-[#6b7c8f]">
-                Chọn ảnh → crop / xoay. Tạm thời chỉ lưu trên máy (chưa gọi API / OCR).
-              </p>
-            </div>
-
-            <div class="mx-auto w-full max-w-md">
-              <app-file-upload
-                heading="Ảnh phiếu"
-                modalTitle="Chọn vùng phiếu"
-                previewTitle="Xem ảnh phiếu"
-                hint="Ảnh JPG/PNG/WebP, tối đa 10 MB"
-                emptyLabel="Kéo thả hoặc click để chọn ảnh phiếu"
-                cropMode="rect"
-                [cropMaxEdge]="2048"
-                [maxFileSize]="10000000"
-                [required]="true"
-                (fileChange)="onSlipFileChange($event)"
-                (fileRotated)="onSlipFileRotated($event)"
-              />
-            </div>
-          </div>
-        }
-
-        @if (stepIndex() === 2) {
-          <div class="mx-auto min-w-0 max-w-5xl rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-6 shadow-sm">
-            <h2 class="mb-2 text-base font-semibold text-[#39465f]">Đối chiếu (maker check)</h2>
-            <p class="m-0 text-sm text-[#6b7c8f]">
-              Data Entry xem ảnh phiếu cạnh bản autofill trên web. Khớp → Tiếp. Lệch → sửa tại bước này (chưa ghi DB).
-            </p>
-          </div>
-        }
-
-        @if (stepIndex() === 3) {
-          <div class="mx-auto min-w-0 max-w-5xl rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-6 shadow-sm">
-            <h2 class="mb-2 text-base font-semibold text-[#39465f]">Nhân sự</h2>
-            <p class="m-0 text-sm text-[#6b7c8f]">
-              Chọn nhân sự từ API (ảnh, chức vụ, SĐT, tên) — sẽ làm sau. Tạm thời bấm Tiếp.
-            </p>
-          </div>
-        }
-
-        @if (stepIndex() === 4) {
-          <div class="mx-auto min-w-0 max-w-5xl rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-6 shadow-sm">
-            <h2 class="mb-2 text-base font-semibold text-[#39465f]">Preview chart &amp; Lưu</h2>
-            <p class="mb-3 text-sm text-[#6b7c8f]">
-              Preview chart kiểu Home (tab Liên kết Mùi). Bấm <strong>Lưu</strong> mới ghi DB:
-              session <strong>ACTIVE</strong> cho line này và inactive bản ACTIVE cũ — thay màn chart line đó.
-            </p>
-            <div class="rounded-[8px] border border-dashed border-[#cfd6dd] bg-[#f8fafc] px-4 py-8 text-center text-sm text-[#6b7c8f]">
-              Chart preview sẽ gắn dữ liệu OCR + kế hoạch (hiện mock Home). Phase sau sẽ nhúng chart thật vào đây.
-            </div>
-          </div>
-        }
+          <app-session-sign-off />
+        </form>
       </div>
     </main>
   </div>

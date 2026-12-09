@@ -127,7 +127,7 @@ export class RoleEdit implements OnInit {
       .subscribe({
         next: () => {
           this.toast.success('Thành công', 'Đã cập nhật vai trò.');
-          void this.router.navigateByUrl(`/role/${id}`);
+          void this.router.navigateByUrl('/role');
         },
         error: (error: unknown) => {
           this.toast.error('Cập nhật thất bại', readErrorMessage(error));

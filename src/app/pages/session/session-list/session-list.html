@@ -60,33 +60,14 @@
         <div
           class="flex w-full flex-wrap items-end gap-2.5 rounded-[12px] border border-[#cfd6dd] bg-white px-3.5 py-3 shadow-sm"
         >
-          <label class="flex w-full max-w-[220px] min-w-[160px] flex-col gap-1">
+          <label class="flex w-full max-w-[160px] min-w-[120px] flex-col gap-1">
             <span class="text-xs font-medium text-[#6b7c8f]">Line</span>
-            <div
-              class="flex h-10 overflow-hidden rounded-[8px] border border-[#cfd6dd] focus-within:border-[#08549e]"
-            >
-              <app-input-text
-                class="block min-w-0 flex-1 [&_.kt-form-control]:h-full [&_.kt-form-item]:m-0 [&_.kt-form-item]:h-full [&_.kt-input]:h-full [&_.kt-input]:rounded-none [&_.kt-input]:border-0 [&_.kt-input]:shadow-none [&_.kt-input]:outline-none"
-                placeholder="SMT1..."
-                [ngModel]="searchLine()"
-                (ngModelChange)="onSearchLineChange($event)"
-              />
-              <span class="w-px shrink-0 self-stretch bg-[#cfd6dd]" aria-hidden="true"></span>
-              <button
-                type="button"
-                class="inline-flex h-full w-10 shrink-0 cursor-pointer items-center justify-center border-0 bg-[#08549e]"
-                aria-label="Tìm kiếm"
-                (click)="onSearchSubmit()"
-              >
-                <img
-                  class="block size-4 object-contain brightness-0 invert"
-                  src="assets/icons/search.svg"
-                  width="16"
-                  height="16"
-                  alt=""
-                />
-              </button>
-            </div>
+            <app-select
+              [compact]="true"
+              [options]="lineOptions"
+              [ngModel]="searchLine()"
+              (ngModelChange)="onSearchLineChange($event)"
+            />
           </label>
 
           <label class="flex w-full max-w-[260px] min-w-[180px] flex-col gap-1">
@@ -104,30 +85,23 @@
           </label>
 
           <label class="flex w-full max-w-[160px] min-w-[120px] flex-col gap-1">
-            <span class="text-xs font-medium text-[#6b7c8f]">Loại SX</span>
-            <select
-              class="h-10 rounded-[8px] border border-[#cfd6dd] bg-white px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]"
-              [ngModel]="searchType()"
-              (ngModelChange)="searchType.set($event); onFilterChange()"
-            >
-              <option value="">Tất cả</option>
-              <option value="SMT">SMT</option>
-              <option value="PCBA">PCBA</option>
-              <option value="ASM">ASM</option>
-            </select>
+            <span class="text-xs font-medium text-[#6b7c8f]">Ca</span>
+            <app-select
+              [compact]="true"
+              [options]="shiftOptions"
+              [ngModel]="searchShift()"
+              (ngModelChange)="searchShift.set($event); onFilterChange()"
+            />
           </label>
 
           <label class="flex w-full max-w-[180px] min-w-[140px] flex-col gap-1">
             <span class="text-xs font-medium text-[#6b7c8f]">Trạng thái</span>
-            <select
-              class="h-10 rounded-[8px] border border-[#cfd6dd] bg-white px-3 text-sm text-[#39465f] outline-none focus:border-[#08549e]"
+            <app-select
+              [compact]="true"
+              [options]="statusOptions"
               [ngModel]="searchStatus()"
               (ngModelChange)="searchStatus.set($event); onFilterChange()"
-            >
-              <option value="">Tất cả</option>
-              <option value="ACTIVE">Đang dùng</option>
-              <option value="INACTIVE">Cũ</option>
-            </select>
+            />
           </label>
         </div>
 
@@ -141,14 +115,14 @@
             [pageSize]="pageSize()"
             [sortField]="sortField()"
             [sortOrder]="sortOrder()"
-            rowActions="delete"
+            statusKey="statusCode"
+            rowActions="edit"
+            [bulkDelete]="false"
             (pageChange)="onPageChange($event)"
             (sortChange)="onSortChange($event)"
             (refresh)="onRefresh()"
             (rowClick)="onRowClick($event)"
             (editRow)="onEditRow($event)"
-            (deleteRow)="onDeleteRow($event)"
-            (deleteSelected)="onDeleteSelected($event)"
           />
         </div>
       </div>

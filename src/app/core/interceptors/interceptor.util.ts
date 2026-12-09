@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { Endpoint } from '../api/endpoint';
-import { shouldForceLogout } from '../auth/session-logout.util';
+import { shouldForceLogout } from '../utils/session-logout.util';
 
 const SKIP_ACCESS_TOKEN = [Endpoint.auth.login, Endpoint.auth.refresh];
 const SKIP_REFRESH = [Endpoint.auth.login, Endpoint.auth.refresh, Endpoint.auth.logout];

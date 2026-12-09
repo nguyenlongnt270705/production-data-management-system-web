@@ -13,7 +13,7 @@ import {
   ChartComponent,
 } from 'ng-apexcharts';
 
-import { ChartSeriesItem, DEFAULT_CHART_COLORS } from '../../charts/apex-defaults';
+import { ChartSeriesItem, DEFAULT_CHART_COLORS, escapeHtml } from '../../charts/apex-defaults';
 
 @Component({
   selector: 'app-bar-chart',
@@ -40,6 +40,8 @@ export class BarChart {
   /** Category labels on the left. */
   readonly showYAxisLabels = input(true);
   readonly titleSide = input(false);
+  /** Độ rộng tối đa nhãn bên trái (px); tên lỗi dài cần rộng hơn mặc định. */
+  readonly yLabelMaxWidth = input(72);
 
   readonly chart = computed<ApexChart>(() => ({
     type: 'bar',
@@ -163,7 +165,7 @@ export class BarChart {
   readonly yaxis = computed<ApexYAxis>(() => ({
     labels: {
       show: this.showYAxisLabels(),
-      maxWidth: 72,
+      maxWidth: this.yLabelMaxWidth(),
       style: {
         colors: '#39465F',
         fontSize: '10px',
@@ -201,7 +203,7 @@ export class BarChart {
           <div style="padding:8px 10px;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.12);color:#111827;font-size:12px;">
             <div style="display:flex;align-items:center;gap:6px;">
               <span style="width:8px;height:8px;border-radius:50%;background:${colors[dataPointIndex] ?? colors[0]};flex-shrink:0;"></span>
-              <span>${label}: <strong>${Math.round(val)}</strong></span>
+              <span>${escapeHtml(label)}: <strong>${Math.round(val)}</strong></span>
             </div>
           </div>`;
       }
@@ -229,14 +231,14 @@ export class BarChart {
           (row) => `
             <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
               <span style="width:8px;height:8px;border-radius:50%;background:${row.color};flex-shrink:0;"></span>
-              <span>${row.name}: <strong>${Math.round(row.val)}</strong></span>
+              <span>${escapeHtml(row.name)}: <strong>${Math.round(row.val)}</strong></span>
             </div>`
         )
         .join('');
 
       return `
         <div style="padding:8px 10px;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.12);color:#111827;font-size:12px;line-height:1.35;">
-          ${category ? `<div style="font-weight:600;margin-bottom:2px;">${category}</div>` : ''}
+          ${category ? `<div style="font-weight:600;margin-bottom:2px;">${escapeHtml(category)}</div>` : ''}
           ${body}
         </div>`;
     },

@@ -1,0 +1,70 @@
+<!-- Lưới 2 hàng, xếp theo cột; khung chỉ hở đúng 2 cột, phần còn lại trượt vào từ bên phải -->
+<div class="h-full overflow-hidden">
+  <div
+    class="grid h-full grid-flow-col grid-rows-2 transition-transform duration-700 ease-in-out motion-reduce:transition-none"
+    [style.gap.px]="gapPx"
+    [style.grid-auto-columns]="columnWidth"
+    [style.transform]="transform()"
+  >
+    @for (person of items(); track $index; let i = $index) {
+      <div
+        class="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto_auto] overflow-hidden rounded border border-[#0b549e]/40 bg-white"
+      >
+        <div
+          class="flex items-center justify-center border-b border-[#0b549e]/20 px-1 py-1 text-center text-[18px] leading-tight font-bold tracking-wide text-[#0b549e] uppercase"
+        >
+          <span class="truncate">{{ person.role }}</span>
+        </div>
+        @if (person.photoUrl) {
+          <img class="block h-full min-h-0 w-full object-cover" [src]="person.photoUrl" [alt]="person.name" />
+        } @else {
+          <div
+            class="flex min-h-0 items-center justify-center text-[10px] font-semibold text-[#39465F]"
+            [class]="tone(i)"
+          >
+            Ảnh
+          </div>
+        }
+        <div
+          class="flex items-center justify-center overflow-hidden border-t border-[#0b549e]/20 px-1 py-0.5 text-center text-[10px] leading-tight font-semibold text-[#111827]"
+        >
+          <span class="line-clamp-2">{{ person.name }}</span>
+        </div>
+        <div
+          class="flex min-h-[18px] items-center justify-center overflow-hidden border-t border-[#0b549e]/20 px-1 py-0.5 text-center text-[10px] leading-tight font-semibold text-[#111827]"
+        >
+          <span class="truncate">{{ person.phone ?? '' }}</span>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (canSlide()) {
+  <button
+    type="button"
+    class="absolute top-1/2 left-1 z-10 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#0b549e]/30 bg-white/85 text-[#0b549e] shadow-sm hover:bg-white"
+    aria-label="Nhân sự trước"
+    title="Trước"
+    (click)="prev()"
+  >
+    <span
+      aria-hidden="true"
+      class="block size-5 bg-current"
+      style="mask: url(assets/icons/chevron-left.svg) center / contain no-repeat; -webkit-mask: url(assets/icons/chevron-left.svg) center / contain no-repeat"
+    ></span>
+  </button>
+  <button
+    type="button"
+    class="absolute top-1/2 right-1 z-10 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#0b549e]/30 bg-white/85 text-[#0b549e] shadow-sm hover:bg-white"
+    aria-label="Nhân sự tiếp theo"
+    title="Tiếp theo"
+    (click)="next()"
+  >
+    <span
+      aria-hidden="true"
+      class="block size-5 bg-current"
+      style="mask: url(assets/icons/chevron-right.svg) center / contain no-repeat; -webkit-mask: url(assets/icons/chevron-right.svg) center / contain no-repeat"
+    ></span>
+  </button>
+}

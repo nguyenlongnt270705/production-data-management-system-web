@@ -1,54 +1,150 @@
 /**
- * Mùi.xlsx:
- * - Tab DATA (vd. DATA SMT6) = nguồn field kế hoạch / thực tế.
- * - Tab Liên kết = chart show (= home); không lấy field form từ đây.
- *
- * Persist DB chỉ khi Save cuối wizard → ACTIVE; bản ACTIVE cũ cùng line → INACTIVE.
+ * Phiếu theo dõi sản lượng của 1 line trong 1 ngày + 1 ca: header + 12 hàng giờ.
+ * 3 cột SL, mỗi cột gắn 1 công đoạn và có: KH ngày, KH giờ, SL thực tế, danh sách lỗi (tên + số lượng).
+ * Persist DB sau khi checker duyệt → ACTIVE.
  */
-export type ProductionType = 'SMT' | 'PCBA' | 'ASM';
 export type Shift = 'DAY' | 'NIGHT';
-export type TemplateType = 'FIXED' | 'FREE';
 export type SessionStatus = 'ACTIVE' | 'INACTIVE';
 
-/** Map tab DATA Mùi: dailyPlan = “Kế hoạch”; hourlyPlans = “Kế hoạch giờ” × 12. */
-export interface SessionProcessPlan {
-  processName: string;
-  dailyPlan: number;
-  plannedHours: number;
-  hourlyPlans: number[];
+/** 3 line sản xuất của nhà máy. */
+export const PRODUCTION_LINES = ['ASM', 'SMT', 'PCBA'] as const;
+export type ProductionLine = (typeof PRODUCTION_LINES)[number];
+
+/** Cột SL 1..3 của phiếu. */
+export type StageNo = 1 | 2 | 3;
+
+/** 1 lỗi của cột SL stageNo trong 1 giờ. */
+export interface SessionDefect {
+  stageNo: StageNo;
+  name: string;
+  qty: number;
+}
+
+export interface SessionHourRow {
+  hourSlot: number;
+  /** Kế hoạch giờ của cột SL 1..3. */
+  plan1: number | null;
+  plan2: number | null;
+  plan3: number | null;
+  sl1: number | null;
+  sl2: number | null;
+  sl3: number | null;
+  /** Tổng lỗi của giờ ở cột SL 1..3; có ghi tên lỗi thì = tổng số lượng các tên lỗi. */
+  defectQty1: number | null;
+  defectQty2: number | null;
+  defectQty3: number | null;
+  issue: string | null;
+  downtime: string | null;
+  cause: string | null;
+  correctiveAction: string | null;
+  result: string | null;
+  defects: SessionDefect[];
+}
+
+/** 5 vị trí nhân sự của phiên (chọn khi tạo, hiện ở khối ảnh màn chart). */
+export type StaffRole = 'LEADER' | 'MATERIAL' | 'TECHNICIAN' | 'IPQC' | 'FOREMAN';
+
+export const STAFF_ROLES: readonly { role: StaffRole; label: string; control: StaffControlName }[] = [
+  { role: 'LEADER', label: 'Trưởng chuyền', control: 'leaderUserId' },
+  { role: 'MATERIAL', label: 'Vật tư', control: 'materialUserId' },
+  { role: 'TECHNICIAN', label: 'Kỹ thuật', control: 'technicianUserId' },
+  { role: 'IPQC', label: 'IPQC', control: 'ipqcUserId' },
+  { role: 'FOREMAN', label: 'Đốc công', control: 'foremanUserId' },
+];
+
+export type StaffControlName =
+  | 'leaderUserId'
+  | 'materialUserId'
+  | 'technicianUserId'
+  | 'ipqcUserId'
+  | 'foremanUserId';
+
+/** Nhân sự của phiên: thông tin user hiện tại (tên, SĐT, ảnh). */
+export interface StaffMember {
+  role: StaffRole;
+  roleLabel: string;
+  userId: number;
+  userCode: string;
+  fullName: string;
+  phoneNumber?: string | null;
+  avatarUrl?: string | null;
+}
+
+/** 1 dòng trong dropdown chọn nhân sự. */
+export interface StaffOption {
+  id: number;
+  userCode: string;
+  fullName: string;
 }
 
 export interface ProductionSessionDto {
   id: number;
-  productionType: ProductionType;
-  lineCode: string;
+  lineCode: ProductionLine;
   productionDate: string;
   shift: Shift;
+  lineName: string;
   productName: string;
-  orderCodeShort: string;
-  orderCodeFull: string;
-  orderStartDate: string;
-  orderPlanTotal: number;
-  templateType: TemplateType;
+  orderCode: string;
+  /** Số công nhân trên chuyền (nhập đầu ca). */
+  manPower: number;
+  stage1?: ProductionStage | null;
+  stage2?: ProductionStage | null;
+  stage3?: ProductionStage | null;
+  /** Kế hoạch ngày của cột SL 1..3. */
+  dailyPlan1?: number | null;
+  dailyPlan2?: number | null;
+  dailyPlan3?: number | null;
   status: SessionStatus;
+  /** Trưởng chuyền tạo phiếu. */
+  makerBy?: string | null;
+  /** Chốt ca (TC xác nhận): userCode, họ tên, email, thời điểm; null = chưa chốt. */
+  tcConfirmedBy?: string | null;
+  tcConfirmedName?: string | null;
+  tcConfirmedEmail?: string | null;
+  tcConfirmedDate?: string | null;
   createdBy?: string | null;
   createdDate?: string | null;
   modifiedBy?: string | null;
   modifiedDate?: string | null;
-  processes: SessionProcessPlan[];
+  hours: SessionHourRow[];
+  /** Nhân sự (chi tiết / chart; danh sách trả rỗng). */
+  staff?: StaffMember[];
+}
+
+/** Body tạo phiên sản xuất (gửi yêu cầu phê duyệt). Ô trống = null; chỉ gửi giờ có dữ liệu. */
+export interface CreateSessionRequest {
+  productionDate: string;
+  shift: Shift;
+  lineCode: ProductionLine;
+  lineName: string;
+  productName: string;
+  orderCode: string;
+  manPower: number;
+  stage1: ProductionStage | null;
+  stage2: ProductionStage | null;
+  stage3: ProductionStage | null;
+  dailyPlan1: number | null;
+  dailyPlan2: number | null;
+  dailyPlan3: number | null;
+  leaderUserId: number;
+  materialUserId: number;
+  technicianUserId: number;
+  ipqcUserId: number;
+  foremanUserId: number;
+  hours: SessionHourRow[];
 }
 
 export interface SearchSessionFilter {
-  lineCode?: string | null;
+  lineCode?: ProductionLine | null;
   productName?: string | null;
-  productionType?: ProductionType | null;
+  shift?: Shift | null;
   status?: SessionStatus | null;
   productionDate?: string | null;
 }
 
 export const SESSION_STATUS_LABEL: Record<SessionStatus, string> = {
-  ACTIVE: 'Đang dùng',
-  INACTIVE: 'Cũ',
+  ACTIVE: 'Chưa chốt ca',
+  INACTIVE: 'Đã chốt ca',
 };
 
 export const SHIFT_LABEL: Record<Shift, string> = {
@@ -56,10 +152,9 @@ export const SHIFT_LABEL: Record<Shift, string> = {
   NIGHT: 'Ca đêm',
 };
 
-export const TEMPLATE_TYPE_LABEL: Record<TemplateType, string> = {
-  FIXED: 'Cố định (in sẵn)',
-  FREE: 'Tự do (cột trống)',
-};
+/** 7 công đoạn chọn cho 3 cột SL của phiếu. */
+export const PRODUCTION_STAGES = ['BOT', 'TOP', 'DIP', 'PCBA', 'ASM', 'PKG', 'TEST'] as const;
+export type ProductionStage = (typeof PRODUCTION_STAGES)[number];
 
 export const DAY_HOUR_SLOTS = [
   '07:30–08:30',
@@ -94,14 +189,3 @@ export const NIGHT_HOUR_SLOTS = [
 export function hourSlotsForShift(shift: Shift | null | undefined): readonly string[] {
   return shift === 'NIGHT' ? NIGHT_HOUR_SLOTS : DAY_HOUR_SLOTS;
 }
-
-/** Các bước wizard tạo session (chưa ghi DB đến bước Save). */
-export const SESSION_WIZARD_STEPS = [
-  { key: 'plan', label: 'Thông tin & kế hoạch' },
-  { key: 'ocr', label: 'Ảnh phiếu & OCR' },
-  { key: 'check', label: 'Đối chiếu (maker check)' },
-  { key: 'staff', label: 'Nhân sự' },
-  { key: 'preview', label: 'Preview chart & Lưu' },
-] as const;
-
-export type SessionWizardStepKey = (typeof SESSION_WIZARD_STEPS)[number]['key'];

@@ -3,7 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
-import { isJwtExpired } from '../../core/auth/jwt.util';
+import { isJwtExpired } from '../../core/utils/jwt.util';
 import { readErrorMessage } from '../../core/interceptors/interceptor.util';
 import { AuthService } from '../../core/services/auth.service';
 import { InputText } from '../../shared/components/input-text/input-text';

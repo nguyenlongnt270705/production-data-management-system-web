@@ -56,18 +56,18 @@
         <div class="flex flex-wrap items-center gap-[7px]">
           <button
             type="button"
+            class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]"
+            (click)="close()"
+          >
+            Đóng
+          </button>
+          <button
+            type="button"
             class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[11px] py-[5.4px] text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
             [disabled]="submitting()"
             (click)="save()"
           >
             Lưu
-          </button>
-          <button
-            type="button"
-            class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]"
-            (click)="close()"
-          >
-            Đóng
           </button>
         </div>
       </div>

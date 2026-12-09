@@ -14,7 +14,7 @@ import {
   ChartComponent,
 } from 'ng-apexcharts';
 
-import { ChartSeriesItem, DEFAULT_CHART_COLORS } from '../../charts/apex-defaults';
+import { ChartSeriesItem, DEFAULT_CHART_COLORS, escapeHtml } from '../../charts/apex-defaults';
 
 @Component({
   selector: 'app-column-chart',
@@ -201,14 +201,14 @@ export class ColumnChart {
           (row) => `
             <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
               <span style="width:8px;height:8px;border-radius:50%;background:${row.color};flex-shrink:0;"></span>
-              <span>${row.name}: <strong>${Math.round(row.val)}</strong></span>
+              <span>${escapeHtml(row.name)}: <strong>${Math.round(row.val)}</strong></span>
             </div>`
         )
         .join('');
 
       return `
         <div style="padding:8px 10px;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.12);color:#111827;font-size:12px;line-height:1.35;">
-          <div style="font-weight:600;margin-bottom:2px;">${category}</div>
+          <div style="font-weight:600;margin-bottom:2px;">${escapeHtml(category)}</div>
           ${body}
         </div>`;
     },

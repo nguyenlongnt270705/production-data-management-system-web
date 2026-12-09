@@ -54,6 +54,13 @@
         </nav>
 
         <div class="flex flex-wrap items-center gap-[7px]">
+          <button
+            type="button"
+            class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]"
+            (click)="close()"
+          >
+            Đóng
+          </button>
           @if (!systemAdmin()) {
             <button
               type="button"
@@ -63,13 +70,6 @@
               Sửa
             </button>
           }
-          <button
-            type="button"
-            class="cursor-pointer rounded-[6px] border border-[#d0d5dd] bg-white px-[11px] py-[5.4px] text-sm text-[#39465f]"
-            (click)="close()"
-          >
-            Đóng
-          </button>
         </div>
       </div>
 

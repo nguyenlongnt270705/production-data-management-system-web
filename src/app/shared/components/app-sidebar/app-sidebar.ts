@@ -4,6 +4,7 @@ import { filter } from 'rxjs';
 
 import {
   API_RULE_PAGE_PERMISSIONS,
+  APPROVAL_PAGE_PERMISSIONS,
   PERMISSION_PAGE_PERMISSIONS,
   ROLE_PAGE_PERMISSIONS,
   SESSION_PAGE_PERMISSIONS,
@@ -69,6 +70,12 @@ export class AppSidebar implements OnInit {
           label: 'Phiên sản xuất',
           path: '/session',
           permissions: SESSION_PAGE_PERMISSIONS,
+        },
+        {
+          id: 'approval-list',
+          label: 'Yêu cầu phê duyệt',
+          path: '/approval',
+          permissions: APPROVAL_PAGE_PERMISSIONS,
         },
       ],
     },
