@@ -8,7 +8,7 @@ import { AppInputNumber } from '../../../shared/components/input-number/input-nu
 
 /**
  * Phần "1. Thông tin phiếu" dùng chung (tạo / sửa / chi tiết / phê duyệt):
- * Ngày, Ca, Line, Số lượng nhân sự, Sản phẩm, Lệnh, 5 vị trí nhân sự. Form disabled thì chỉ xem.
+ * Ngày, Ca, Line, Số lượng nhân sự, Sản phẩm, Lệnh, KH tổng lệnh, 5 vị trí nhân sự. Form disabled thì chỉ xem.
  */
 @Component({
   selector: 'app-session-info-fields',

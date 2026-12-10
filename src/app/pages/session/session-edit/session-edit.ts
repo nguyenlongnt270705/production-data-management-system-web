@@ -7,6 +7,7 @@ import { finalize } from 'rxjs';
 import { readErrorMessage } from '../../../core/interceptors/interceptor.util';
 import { SHIFT_LABEL } from '../../../core/models/session.model';
 import { SessionService } from '../../../core/services/session.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { AppHeader } from '../../../shared/components/app-header/app-header';
 import { AppSidebar } from '../../../shared/components/app-sidebar/app-sidebar';
 import { LoadingService } from '../../../shared/components/global-loading-indicator/loading.service';
@@ -28,13 +29,14 @@ import { SessionSignOff } from '../session-sign-off/session-sign-off';
   selector: 'app-session-edit',
   imports: [AppHeader, AppSidebar, RouterLink, ReactiveFormsModule, SessionHoursTable, SessionInfoFields, SessionSignOff],
   templateUrl: './session-edit.html',
-  host: { class: 'block h-screen overflow-hidden' },
+  host: { class: 'block h-dvh overflow-hidden' },
 })
 export class SessionEdit implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly sessionService = inject(SessionService);
+  private readonly auth = inject(AuthService);
   private readonly loading = inject(LoadingService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
@@ -120,6 +122,10 @@ export class SessionEdit implements OnInit {
           this.form.get('productionDate')?.disable({ emitEvent: false });
           this.form.get('shift')?.disable({ emitEvent: false });
           this.form.get('lineCode')?.disable({ emitEvent: false });
+          // Chỉ SA được đổi trưởng chuyền của phiếu.
+          if (!this.auth.isSystemAdmin()) {
+            this.form.get('leaderUserId')?.disable({ emitEvent: false });
+          }
           this.initialSnapshot = JSON.stringify(buildCreateSessionRequest(this.form));
           this.changed.set(false);
           this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {

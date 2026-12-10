@@ -93,6 +93,7 @@ export function createSessionForm(fb: FormBuilder): FormGroup {
       positiveIntegerValidator,
       Validators.max(9999),
     ]),
+    orderPlan: fb.control<number | null>(null, [Validators.required, positiveIntegerValidator]),
     stage1: fb.control<ProductionStage | null>(null),
     stage2: fb.control<ProductionStage | null>(null),
     stage3: fb.control<ProductionStage | null>(null),
@@ -166,6 +167,7 @@ export type SessionFormSource = Pick<
   | 'productName'
   | 'orderCode'
   | 'manPower'
+  | 'orderPlan'
   | 'stage1'
   | 'stage2'
   | 'stage3'
@@ -215,6 +217,7 @@ export function patchSessionFormFromDto(form: FormGroup, dto: SessionFormSource,
       productName: dto.productName,
       orderCode: dto.orderCode,
       manPower: dto.manPower ?? null,
+      orderPlan: dto.orderPlan ?? null,
       stage1: dto.stage1 ?? null,
       stage2: dto.stage2 ?? null,
       stage3: dto.stage3 ?? null,
@@ -337,6 +340,7 @@ export function buildCreateSessionRequest(form: FormGroup): CreateSessionRequest
     productName: String(raw.productName).trim(),
     orderCode: String(raw.orderCode).trim(),
     manPower: Number(raw.manPower),
+    orderPlan: Number(raw.orderPlan),
     stage1: toStage(raw.stage1),
     stage2: toStage(raw.stage2),
     stage3: toStage(raw.stage3),

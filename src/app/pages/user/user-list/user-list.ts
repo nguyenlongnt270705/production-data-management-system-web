@@ -68,7 +68,7 @@ function matchResetPasswordValidator(group: AbstractControl): ValidationErrors |
   ],
   templateUrl: './user-list.html',
   host: {
-    class: 'block h-screen overflow-hidden',
+    class: 'block h-dvh overflow-hidden',
   },
 })
 export class UserList implements OnInit {

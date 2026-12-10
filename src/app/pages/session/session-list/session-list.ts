@@ -29,7 +29,8 @@ import { LoadingService } from '../../../shared/components/global-loading-indica
 import { ToastService } from '../../../shared/components/global-toast/toast.service';
 import { InputText } from '../../../shared/components/input-text/input-text';
 import { AppSelect, AppSelectOption } from '../../../shared/components/select/select';
-import { formatDateTime } from '../session-form.util';
+import { AppDatePicker } from '../../../shared/components/date-picker/date-picker';
+import { formatDateTime, toIsoDate } from '../session-form.util';
 
 type SessionListRow = Record<string, unknown> & {
   id: number;
@@ -40,6 +41,7 @@ type SessionListRow = Record<string, unknown> & {
   shift: string;
   status: string;
   statusCode: SessionStatus;
+  dcStatus: string;
   createdBy: string;
   createdDate: string;
   modifiedDate: string;
@@ -47,10 +49,20 @@ type SessionListRow = Record<string, unknown> & {
 
 @Component({
   selector: 'app-session-list',
-  imports: [AppHeader, AppSidebar, RouterLink, DataTable, InputText, AppSelect, FormsModule, SessionExportDialog],
+  imports: [
+    AppHeader,
+    AppSidebar,
+    RouterLink,
+    DataTable,
+    InputText,
+    AppSelect,
+    AppDatePicker,
+    FormsModule,
+    SessionExportDialog,
+  ],
   templateUrl: './session-list.html',
   host: {
-    class: 'block h-screen overflow-hidden',
+    class: 'block h-dvh overflow-hidden',
   },
 })
 export class SessionList implements OnInit {
@@ -75,6 +87,7 @@ export class SessionList implements OnInit {
     { key: 'productionDate', header: 'Ngày SX', sortable: true },
     { key: 'shift', header: 'Ca' },
     { key: 'status', header: 'Trạng thái', statusPill: true },
+    { key: 'dcStatus', header: 'ĐC xác nhận' },
     { key: 'createdBy', header: 'Người tạo' },
     { key: 'createdDate', header: 'Ngày tạo', sortable: true },
     { key: 'modifiedDate', header: 'Ngày sửa', sortable: true },
@@ -95,6 +108,9 @@ export class SessionList implements OnInit {
   readonly searchProduct = signal('');
   readonly searchShift = signal<Shift | ''>('');
   readonly searchStatus = signal<SessionStatus | ''>('');
+  /** Lọc khoảng ngày sản xuất. */
+  readonly searchFromDate = signal<Date | null>(null);
+  readonly searchToDate = signal<Date | null>(null);
 
   readonly shiftOptions: AppSelectOption[] = [
     { value: '', label: 'Tất cả' },
@@ -188,6 +204,8 @@ export class SessionList implements OnInit {
           productName: this.searchProduct().trim() || null,
           shift: this.searchShift() || null,
           status: this.searchStatus() || null,
+          fromDate: dateParam(this.searchFromDate()),
+          toDate: dateParam(this.searchToDate()),
         },
       })
       .pipe(
@@ -221,9 +239,19 @@ function toRow(session: ProductionSessionDto): SessionListRow {
     shift: SHIFT_LABEL[session.shift] ?? session.shift,
     status: SESSION_STATUS_LABEL[session.status] ?? session.status,
     statusCode: session.status,
+    // TC chưa chốt ca thì ĐC chưa xác nhận được → để trống.
+    dcStatus: session.dcConfirmedBy
+      ? 'Đã xác nhận'
+      : session.tcConfirmedBy
+        ? 'Chờ xác nhận'
+        : '—',
     // Người tạo = trưởng chuyền (maker); createdBy là checker duyệt sinh ra phiên.
     createdBy: session.makerBy ?? session.createdBy ?? '',
     createdDate: formatDateTime(session.createdDate),
     modifiedDate: formatDateTime(session.modifiedDate),
   };
+}
+
+function dateParam(date: Date | null): string | null {
+  return date ? toIsoDate(date) : null;
 }

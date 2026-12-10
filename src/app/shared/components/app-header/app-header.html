@@ -1,15 +1,28 @@
 <header
-  class="relative z-30 flex h-[49px] items-center justify-between border-b border-gray-300 bg-white px-7 shadow-md"
+  class="relative z-30 flex h-[49px] items-center justify-between gap-2 border-b border-gray-300 bg-white px-7 shadow-md max-sm:px-3"
 >
-  <a class="flex items-center no-underline" routerLink="/home">
+  <div class="flex min-w-0 items-center gap-2">
+    <!-- Màn nhỏ: mở menu trái dạng trượt -->
+    <button
+      type="button"
+      class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-[#3568c8] lg:hidden!"
+      aria-label="Mở menu"
+      (click)="openNav($event)"
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  <a class="flex min-w-0 items-center no-underline" routerLink="/home">
     <img
-      class="block h-[30px] w-[185px] object-contain"
+      class="block h-[30px] w-[150px] object-contain object-left sm:w-[185px]"
       src="assets/icons/logo.png"
       width="185"
       height="30"
       alt="VNPT Technology"
     />
   </a>
+  </div>
 
   <div class="flex items-center gap-3.5">
     <div class="relative" (click)="$event.stopPropagation()">
@@ -31,7 +44,7 @@
 
       @if (appsOpen()) {
         <div
-          class="absolute top-[calc(100%+12px)] right-[-8px] z-40 w-[min(715px,calc(100vw-24px))] rounded-[16px] border border-slate-200 bg-[#f5f7fa] p-[18px] pt-11 shadow-[0_12px_40px_rgba(15,45,80,0.16)]"
+          class="absolute top-[calc(100%+12px)] right-[-8px] z-40 w-[min(715px,calc(100vw-24px))] max-sm:fixed! max-sm:top-[58px] max-sm:right-3 max-sm:left-3 max-sm:max-h-[calc(100dvh-70px)] max-sm:w-auto max-sm:overflow-auto rounded-[16px] border border-slate-200 bg-[#f5f7fa] p-[18px] pt-11 shadow-[0_12px_40px_rgba(15,45,80,0.16)]"
           role="menu"
         >
           <img

@@ -124,6 +124,11 @@ export class AuthService {
     window.location.href = '/login';
   }
 
+  /** User hiện tại có vai trò quản trị hệ thống (SA) không. */
+  isSystemAdmin(): boolean {
+    return (this.profile()?.roles ?? []).some((role) => !!role.systemAdmin);
+  }
+
   hasPermission(code: string): boolean {
     const permissions = this.profile()?.permissions ?? [];
     return permissions.some((item) => item.code === code);

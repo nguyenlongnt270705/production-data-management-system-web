@@ -23,7 +23,7 @@ export type ActionMenuPosition = {
   imports: [LucideChevronLeft, LucideChevronRight, LucideRefreshCw, AppInputNumber],
   templateUrl: './data-table.html',
   host: {
-    class: 'flex min-h-0 flex-1 flex-col',
+    class: 'flex min-h-0 flex-1 flex-col max-lg:h-[75dvh] max-lg:min-h-[380px] max-lg:flex-none',
     // chặn HTML title tooltip native
     '[attr.title]': 'null',
   },

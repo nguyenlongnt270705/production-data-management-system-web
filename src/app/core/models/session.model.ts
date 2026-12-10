@@ -98,6 +98,8 @@ export interface ProductionSessionDto {
   orderCode: string;
   /** Số công nhân trên chuyền (nhập đầu ca). */
   manPower: number;
+  /** Kế hoạch tổng lệnh (phiếu cũ có thể null). */
+  orderPlan: number | null;
   stage1?: ProductionStage | null;
   stage2?: ProductionStage | null;
   stage3?: ProductionStage | null;
@@ -136,6 +138,7 @@ export interface CreateSessionRequest {
   productName: string;
   orderCode: string;
   manPower: number;
+  orderPlan: number;
   stage1: ProductionStage | null;
   stage2: ProductionStage | null;
   stage3: ProductionStage | null;
@@ -156,6 +159,9 @@ export interface SearchSessionFilter {
   shift?: Shift | null;
   status?: SessionStatus | null;
   productionDate?: string | null;
+  /** yyyy-MM-dd, lọc khoảng ngày sản xuất (gồm cả 2 đầu). */
+  fromDate?: string | null;
+  toDate?: string | null;
 }
 
 export const SESSION_STATUS_LABEL: Record<SessionStatus, string> = {

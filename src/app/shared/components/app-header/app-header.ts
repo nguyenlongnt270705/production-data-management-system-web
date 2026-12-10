@@ -13,6 +13,7 @@ import { finalize } from 'rxjs';
 import { readErrorMessage } from '../../../core/interceptors/interceptor.util';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../global-toast/toast.service';
+import { LayoutService } from '../app-sidebar/layout.service';
 
 function matchNewPasswordValidator(group: AbstractControl): ValidationErrors | null {
   const next = group.get('newPassword')?.value ?? '';
@@ -36,6 +37,7 @@ export class AppHeader implements OnInit {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
+  private readonly layout = inject(LayoutService);
 
   readonly menuOpen = signal(false);
   readonly appsOpen = signal(false);
@@ -59,6 +61,13 @@ export class AppHeader implements OnInit {
     this.auth.ensureProfile().subscribe({
       error: () => undefined,
     });
+  }
+
+  openNav(event: MouseEvent): void {
+    event.stopPropagation();
+    this.menuOpen.set(false);
+    this.appsOpen.set(false);
+    this.layout.openMobileNav();
   }
 
   toggleMenu(event: MouseEvent): void {

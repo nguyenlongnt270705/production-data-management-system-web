@@ -23,6 +23,7 @@ export interface ApprovalRequestDto {
   productName: string;
   orderCode: string;
   manPower: number;
+  orderPlan: number | null;
   stage1?: ProductionStage | null;
   stage2?: ProductionStage | null;
   stage3?: ProductionStage | null;
@@ -46,6 +47,9 @@ export interface SearchApprovalFilter {
   productName?: string | null;
   status?: ApprovalStatus | null;
   productionDate?: string | null;
+  /** yyyy-MM-dd, lọc khoảng ngày sản xuất (gồm cả 2 đầu). */
+  fromDate?: string | null;
+  toDate?: string | null;
 }
 
 export const APPROVAL_STATUS_LABEL: Record<ApprovalStatus, string> = {

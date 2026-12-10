@@ -49,7 +49,7 @@ function pastDateValidator(control: AbstractControl): ValidationErrors | null {
   ],
   templateUrl: './user-edit.html',
   host: {
-    class: 'block h-screen overflow-hidden',
+    class: 'block h-dvh overflow-hidden',
   },
 })
 export class UserEdit implements OnInit {

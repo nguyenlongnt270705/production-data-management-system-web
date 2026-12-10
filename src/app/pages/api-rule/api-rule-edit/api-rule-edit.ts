@@ -18,7 +18,7 @@ import { InputText } from '../../../shared/components/input-text/input-text';
   imports: [AppHeader, AppSidebar, RouterLink, ReactiveFormsModule, InputText],
   templateUrl: './api-rule-edit.html',
   host: {
-    class: 'block h-screen overflow-hidden',
+    class: 'block h-dvh overflow-hidden',
   },
 })
 export class ApiRuleEdit implements OnInit {

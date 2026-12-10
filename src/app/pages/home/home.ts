@@ -59,7 +59,7 @@ interface StageChartView extends StageChartData {
   imports: [AppHeader, AppSidebar, BarChart, ColumnChart, AppSelect, AppDatePicker, FormsModule, AppStaffCarousel],
   templateUrl: './home.html',
   host: {
-    class: 'block h-screen overflow-hidden',
+    class: 'block h-dvh overflow-hidden',
   },
 })
 export class Home implements OnInit {

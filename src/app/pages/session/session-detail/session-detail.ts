@@ -33,7 +33,7 @@ import { AppSelectOption } from '../../../shared/components/select/select';
   selector: 'app-session-detail',
   imports: [AppHeader, AppSidebar, RouterLink, ReactiveFormsModule, SessionHoursTable, SessionInfoFields, SessionSignOff],
   templateUrl: './session-detail.html',
-  host: { class: 'block h-screen overflow-hidden' },
+  host: { class: 'block h-dvh overflow-hidden' },
 })
 export class SessionDetail implements OnInit {
   private readonly fb = inject(FormBuilder);

@@ -18,7 +18,7 @@ import { groupPermissions } from '../../user/permission-groups';
   imports: [AppHeader, AppSidebar, RouterLink, ReactiveFormsModule, InputText],
   templateUrl: './role-detail.html',
   host: {
-    class: 'block h-screen overflow-hidden',
+    class: 'block h-dvh overflow-hidden',
   },
 })
 export class RoleDetail implements OnInit {

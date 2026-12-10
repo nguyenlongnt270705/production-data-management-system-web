@@ -29,7 +29,8 @@ import { LoadingService } from '../../../shared/components/global-loading-indica
 import { ToastService } from '../../../shared/components/global-toast/toast.service';
 import { InputText } from '../../../shared/components/input-text/input-text';
 import { AppSelect, AppSelectOption } from '../../../shared/components/select/select';
-import { formatDateTime } from '../../session/session-form.util';
+import { AppDatePicker } from '../../../shared/components/date-picker/date-picker';
+import { formatDateTime, toIsoDate } from '../../session/session-form.util';
 
 type ApprovalListRow = Record<string, unknown> & {
   id: number;
@@ -57,10 +58,10 @@ interface PendingApprovalAction {
 
 @Component({
   selector: 'app-approval-list',
-  imports: [AppHeader, AppSidebar, RouterLink, DataTable, InputText, AppSelect, FormsModule],
+  imports: [AppHeader, AppSidebar, RouterLink, DataTable, InputText, AppSelect, AppDatePicker, FormsModule],
   templateUrl: './approval-list.html',
   host: {
-    class: 'block h-screen overflow-hidden',
+    class: 'block h-dvh overflow-hidden',
   },
 })
 export class ApprovalList implements OnInit {
@@ -100,6 +101,9 @@ export class ApprovalList implements OnInit {
   ];
   readonly searchProduct = signal('');
   readonly searchStatus = signal<ApprovalStatus | ''>('PENDING');
+  /** Lọc khoảng ngày sản xuất. */
+  readonly searchFromDate = signal<Date | null>(null);
+  readonly searchToDate = signal<Date | null>(null);
   readonly pendingAction = signal<PendingApprovalAction | null>(null);
   readonly rejectReason = signal('');
   readonly rejectReasonTouched = signal(false);
@@ -244,6 +248,8 @@ export class ApprovalList implements OnInit {
           lineCode: (this.searchLine() || null) as ProductionLine | null,
           productName: this.searchProduct().trim() || null,
           status: this.searchStatus() || null,
+          fromDate: dateParam(this.searchFromDate()),
+          toDate: dateParam(this.searchToDate()),
         },
       })
       .pipe(
@@ -302,4 +308,8 @@ function toRow(item: ApprovalRequestDto): ApprovalListRow {
     createdDate: formatDateTime(item.createdDate),
     modifiedDate: formatDateTime(item.modifiedDate),
   };
+}
+
+function dateParam(date: Date | null): string | null {
+  return date ? toIsoDate(date) : null;
 }

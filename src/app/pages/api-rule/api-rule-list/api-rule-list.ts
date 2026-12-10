@@ -38,7 +38,7 @@ type ApiRuleListRow = Record<string, unknown> & {
   imports: [AppHeader, AppSidebar, RouterLink, DataTable, InputText, FormsModule],
   templateUrl: './api-rule-list.html',
   host: {
-    class: 'block h-screen overflow-hidden',
+    class: 'block h-dvh overflow-hidden',
   },
 })
 export class ApiRuleList implements OnInit {

@@ -28,6 +28,8 @@ export interface ChangePasswordRequest {
 export interface RoleInfo {
   id: number;
   name: string;
+  /** Vai trò quản trị hệ thống (SA). */
+  systemAdmin?: boolean;
 }
 
 export interface PermissionInfo {

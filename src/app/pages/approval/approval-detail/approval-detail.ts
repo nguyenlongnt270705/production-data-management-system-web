@@ -32,7 +32,7 @@ import { AppSelectOption } from '../../../shared/components/select/select';
   selector: 'app-approval-detail',
   imports: [AppHeader, AppSidebar, RouterLink, ReactiveFormsModule, SessionHoursTable, SessionInfoFields, SessionSignOff],
   templateUrl: './approval-detail.html',
-  host: { class: 'block h-screen overflow-hidden' },
+  host: { class: 'block h-dvh overflow-hidden' },
 })
 export class ApprovalDetail implements OnInit {
   private readonly fb = inject(FormBuilder);

@@ -35,7 +35,7 @@ type PermissionListRow = Record<string, unknown> & {
   imports: [AppHeader, AppSidebar, RouterLink, DataTable, InputText, FormsModule],
   templateUrl: './permission-list.html',
   host: {
-    class: 'block h-screen overflow-hidden',
+    class: 'block h-dvh overflow-hidden',
   },
 })
 export class PermissionList implements OnInit {

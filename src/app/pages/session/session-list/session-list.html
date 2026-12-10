@@ -1,8 +1,8 @@
-<div class="flex h-screen flex-col overflow-hidden bg-slate-50">
+<div class="flex h-dvh flex-col overflow-hidden bg-slate-50">
   <app-header />
   <div class="flex min-h-0 flex-1 overflow-hidden">
     <app-sidebar />
-    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f4f7fb]">
+    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f4f7fb] max-lg:overflow-y-auto">
       <div
         class="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-[13px] py-2"
       >
@@ -50,7 +50,7 @@
           @if (canExport) {
             <button
               type="button"
-              class="cursor-pointer rounded-[6px] border border-[#08549e] bg-white px-[11px] py-[5.4px] text-sm text-[#08549e]"
+              class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[11px] py-[5.4px] text-sm text-white"
               (click)="exportOpen.set(true)"
             >
               Xuất Excel
@@ -67,11 +67,11 @@
         </div>
       </div>
 
-      <div class="flex min-h-0 flex-1 flex-col gap-3 p-3.5">
+      <div class="flex min-h-0 flex-1 flex-col gap-3 p-3.5 max-lg:flex-none max-sm:p-2.5">
         <div
-          class="flex w-full flex-wrap items-end gap-2.5 rounded-[12px] border border-[#cfd6dd] bg-white px-3.5 py-3 shadow-sm"
+          class="flex w-full flex-wrap items-end gap-2.5 rounded-[12px] max-sm:grid! max-sm:grid-flow-dense max-sm:grid-cols-2 max-sm:px-3 border border-[#cfd6dd] bg-white px-3.5 py-3 shadow-sm"
         >
-          <label class="flex w-full max-w-[160px] min-w-[120px] flex-col gap-1">
+          <label class="flex w-full max-w-[160px] min-w-[120px] flex-col gap-1 max-sm:max-w-none max-sm:min-w-0">
             <span class="text-xs font-medium text-[#6b7c8f]">Line</span>
             <app-select
               [compact]="true"
@@ -81,7 +81,7 @@
             />
           </label>
 
-          <label class="flex w-full max-w-[260px] min-w-[180px] flex-col gap-1">
+          <label class="flex w-full max-w-[260px] min-w-[180px] flex-col gap-1 max-sm:max-w-none max-sm:min-w-0 max-sm:col-span-2">
             <span class="text-xs font-medium text-[#6b7c8f]">Sản phẩm</span>
             <div
               class="flex h-10 overflow-hidden rounded-[8px] border border-[#cfd6dd] focus-within:border-[#08549e]"
@@ -95,7 +95,7 @@
             </div>
           </label>
 
-          <label class="flex w-full max-w-[160px] min-w-[120px] flex-col gap-1">
+          <label class="flex w-full max-w-[160px] min-w-[120px] flex-col gap-1 max-sm:max-w-none max-sm:min-w-0">
             <span class="text-xs font-medium text-[#6b7c8f]">Ca</span>
             <app-select
               [compact]="true"
@@ -105,7 +105,7 @@
             />
           </label>
 
-          <label class="flex w-full max-w-[180px] min-w-[140px] flex-col gap-1">
+          <label class="flex w-full max-w-[180px] min-w-[140px] flex-col gap-1 max-sm:max-w-none max-sm:min-w-0">
             <span class="text-xs font-medium text-[#6b7c8f]">Trạng thái</span>
             <app-select
               [compact]="true"
@@ -114,9 +114,29 @@
               (ngModelChange)="searchStatus.set($event); onFilterChange()"
             />
           </label>
+
+          <label class="flex w-full max-w-[170px] min-w-[150px] flex-col gap-1 max-sm:max-w-none max-sm:min-w-0">
+            <span class="text-xs font-medium text-[#6b7c8f]">Từ ngày</span>
+            <app-date-picker
+              [ngModel]="searchFromDate()"
+              [maxDate]="searchToDate()"
+              (ngModelChange)="searchFromDate.set($event); onFilterChange()"
+              placeholder="dd/mm/yyyy"
+            />
+          </label>
+
+          <label class="flex w-full max-w-[170px] min-w-[150px] flex-col gap-1 max-sm:max-w-none max-sm:min-w-0">
+            <span class="text-xs font-medium text-[#6b7c8f]">Đến ngày</span>
+            <app-date-picker
+              [ngModel]="searchToDate()"
+              [minDate]="searchFromDate()"
+              (ngModelChange)="searchToDate.set($event); onFilterChange()"
+              placeholder="dd/mm/yyyy"
+            />
+          </label>
         </div>
 
-        <div class="min-h-0 flex-1 overflow-hidden">
+        <div class="min-h-0 flex-1 overflow-hidden max-lg:flex-none">
           <app-data-table
             tableTitle="Danh sách phiên sản xuất"
             [columns]="columns"

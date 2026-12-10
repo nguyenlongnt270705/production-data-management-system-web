@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 
@@ -11,6 +11,7 @@ import {
   USER_PAGE_PERMISSIONS,
 } from '../../../core/auth/page-permissions';
 import { AuthService } from '../../../core/services/auth.service';
+import { LayoutService } from './layout.service';
 
 export type SidebarChild = {
   id: string;
@@ -32,14 +33,19 @@ export type SidebarItem = {
   imports: [RouterLink],
   templateUrl: './app-sidebar.html',
   host: {
-    class: 'block h-full',
+    // Màn nhỏ: ẩn, khi mở thì đè lên trang (fixed) kèm nền mờ; từ lg trở lên nằm cố định bên trái.
+    class: 'block h-full max-lg:fixed max-lg:inset-0 max-lg:z-[60] max-lg:data-[open=false]:hidden!',
+    '[attr.data-open]': 'layout.mobileNavOpen()',
   },
 })
 export class AppSidebar implements OnInit {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  readonly layout = inject(LayoutService);
 
-  readonly collapsed = signal(false);
+  /** Thu gọn (chỉ hiện icon) — chỉ áp dụng khi sidebar nằm cố định; menu trượt trên màn nhỏ luôn mở rộng. */
+  private readonly collapsedPref = signal(false);
+  readonly collapsed = computed(() => this.collapsedPref() && !this.layout.mobileNavOpen());
   readonly currentUrl = signal(this.router.url);
   readonly expandedIds = signal<Set<string>>(new Set(['user', 'access', 'production']));
 
@@ -130,11 +136,23 @@ export class AppSidebar implements OnInit {
   constructor() {
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe((event) => this.currentUrl.set(event.urlAfterRedirects));
+      .subscribe((event) => {
+        this.currentUrl.set(event.urlAfterRedirects);
+        this.layout.closeMobileNav();
+      });
   }
 
   toggleCollapsed(): void {
-    this.collapsed.update((value) => !value);
+    if (this.layout.mobileNavOpen()) {
+      this.layout.closeMobileNav();
+      return;
+    }
+    this.collapsedPref.update((value) => !value);
+  }
+
+  @HostListener('document:keydown.escape')
+  closeMobileNav(): void {
+    this.layout.closeMobileNav();
   }
 
   toggleExpanded(id: string): void {

@@ -1,4 +1,4 @@
-<div class="flex h-screen flex-col overflow-hidden bg-slate-50">
+<div class="flex h-dvh flex-col overflow-hidden bg-slate-50">
   <app-header />
   <div class="flex min-h-0 flex-1 overflow-hidden">
     <app-sidebar />
@@ -72,7 +72,7 @@
         </div>
       </div>
 
-      <div class="min-h-0 flex-1 overflow-auto p-3.5">
+      <div class="min-h-0 flex-1 overflow-auto p-3.5 max-sm:p-2.5!">
         <div class="user-create-layout min-w-0">
           <form
             class="min-w-0 rounded-[12px] border border-[#cfd6dd] bg-white px-4 py-4 shadow-sm"
@@ -94,7 +94,7 @@
               }
             </div>
 
-            <div class="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2!">
               <label class="flex flex-col gap-1">
                 <span class="text-sm font-medium text-[#39465f]">
                   Mã người dùng <span class="text-[#f04438]">(*)</span>
@@ -197,7 +197,7 @@
                   @for (group of permissionGroups(); track group.key) {
                     <section class="flex flex-col gap-2">
                       <h3 class="m-0 text-sm font-bold text-[#08549e]">{{ group.label }}</h3>
-                      <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+                      <div class="grid grid-cols-1 gap-2 md:grid-cols-2!">
                         @for (permission of group.items; track permission.id) {
                           <label
                             class="flex cursor-pointer items-center gap-2 text-sm text-[#39465f]"

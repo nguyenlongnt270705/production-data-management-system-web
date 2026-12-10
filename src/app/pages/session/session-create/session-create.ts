@@ -8,6 +8,7 @@ import { AppHeader } from '../../../shared/components/app-header/app-header';
 import { AppSidebar } from '../../../shared/components/app-sidebar/app-sidebar';
 import { ToastService } from '../../../shared/components/global-toast/toast.service';
 import { SessionService } from '../../../core/services/session.service';
+import { AuthService } from '../../../core/services/auth.service';
 import {
   buildCreateSessionRequest,
   createSessionForm,
@@ -24,13 +25,14 @@ import { SessionSignOff } from '../session-sign-off/session-sign-off';
   selector: 'app-session-create',
   imports: [AppHeader, AppSidebar, RouterLink, ReactiveFormsModule, SessionHoursTable, SessionInfoFields, SessionSignOff],
   templateUrl: './session-create.html',
-  host: { class: 'block h-screen overflow-hidden' },
+  host: { class: 'block h-dvh overflow-hidden' },
 })
 export class SessionCreate {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly sessionService = inject(SessionService);
+  private readonly auth = inject(AuthService);
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -42,6 +44,17 @@ export class SessionCreate {
   readonly staffOptions = signal<AppSelectOption[]>([]);
 
   constructor() {
+    // Người tạo phiếu là trưởng chuyền; chỉ SA được chọn trưởng chuyền khác.
+    this.auth.ensureProfile().subscribe({
+      next: (profile) => {
+        const leader = this.form.get('leaderUserId')!;
+        leader.setValue(String(profile.id), { emitEvent: false });
+        if (!this.auth.isSystemAdmin()) {
+          leader.disable({ emitEvent: false });
+        }
+      },
+      error: () => undefined,
+    });
     this.sessionService.staffOptions().subscribe({
       next: (users) =>
         this.staffOptions.set(

@@ -1,8 +1,8 @@
-<div class="flex h-screen flex-col overflow-hidden bg-slate-50">
+<div class="flex h-dvh flex-col overflow-hidden bg-slate-50">
   <app-header />
   <div class="flex min-h-0 flex-1 overflow-hidden">
     <app-sidebar />
-    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f4f7fb] p-2">
+    <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f4f7fb] p-2 max-xl:overflow-y-auto">
       <!-- 1 khối: bộ lọc line / ngày / ca (màn đầu line mở /home?line=SMT) + thông tin phiếu -->
       <section
         class="mb-2 flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 rounded border-2 border-[#0b549e] bg-white px-3 py-1.5"
@@ -71,14 +71,18 @@
           }
         </section>
       } @else {
-        <section class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_170px] gap-3">
+        <!-- Dưới xl (máy tính bảng / điện thoại): các khối xếp dọc, trang cuộn; mỗi panel biểu đồ cao theo số công đoạn -->
+        <section
+          class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_170px] gap-3 max-xl:flex! max-xl:flex-none max-xl:flex-col"
+          [style.--stage-panel-h]="stageCharts().length * 190 + 40 + 'px'"
+        >
           <!--
             2 panel liên tục (không tách ô). Mỗi hàng = 1 cột SL đã chọn công đoạn.
             Cùng header h-6 + cùng số hàng → trục X bên phải làm chuẩn, trái dóng theo.
           -->
-          <div class="grid min-h-0 grid-cols-[320px_minmax(0,1fr)_360px] gap-2 overflow-hidden">
+          <div class="grid min-h-0 grid-cols-[320px_minmax(0,1fr)_360px] gap-2 overflow-hidden max-xl:grid-cols-1 md:max-xl:grid-cols-2">
             <!-- Left panel -->
-            <div class="flex min-h-0 flex-col overflow-hidden rounded border border-[#0b549e]/30 bg-white p-1.5">
+            <div class="flex min-h-0 flex-col overflow-hidden rounded border border-[#0b549e]/30 bg-white p-1.5 max-xl:h-(--stage-panel-h)">
               <div class="flex h-6 shrink-0 items-center justify-between gap-2 px-1">
                 <p class="text-[11px] font-bold tracking-wide text-[#0b549e] uppercase">Tổng sản lượng</p>
                 <div class="flex items-center gap-1.5 text-[9px] text-[#39465F]">
@@ -112,7 +116,7 @@
             </div>
 
             <!-- Middle panel (chuẩn trục X) -->
-            <div class="flex min-h-0 flex-col overflow-hidden rounded border border-[#0b549e]/30 bg-white p-1.5">
+            <div class="flex min-h-0 flex-col overflow-hidden rounded border border-[#0b549e]/30 bg-white p-1.5 max-xl:h-(--stage-panel-h) md:max-xl:col-span-2 md:max-xl:row-start-1">
               <div class="flex h-6 shrink-0 items-center justify-between gap-2 px-1">
                 <p class="text-[11px] font-bold tracking-wide text-[#0b549e] uppercase">Thống kê sản lượng theo giờ</p>
                 <div class="flex items-center gap-2 text-[9px] text-[#39465F]">
@@ -143,18 +147,18 @@
             </div>
 
             <!-- Nhân sự: tối đa 4 thẻ (2×2), nhiều hơn thì tự trượt sang phải mỗi 3s -->
-            <div class="flex min-h-0 overflow-hidden rounded border-2 border-[#0b549e] bg-white p-1">
+            <div class="flex min-h-0 overflow-hidden rounded border-2 border-[#0b549e] bg-white p-1 max-xl:h-(--stage-panel-h) max-md:h-[320px]">
               <app-staff-carousel class="h-full w-full" [items]="staffCards()" />
             </div>
           </div>
 
           <!-- Top 5 lỗi: mỗi công đoạn 1 chart, lỗi lấy từ phiếu của line này -->
           <div
-            class="grid min-h-0 gap-2 overflow-hidden"
-            [style.grid-template-columns]="'repeat(' + stageCharts().length + ', minmax(0, 1fr))'"
+            class="grid min-h-0 grid-cols-[repeat(var(--defect-cols),minmax(0,1fr))] gap-2 overflow-hidden max-sm:grid-cols-1"
+            [style.--defect-cols]="stageCharts().length"
           >
             @for (chart of stageCharts(); track chart.stageNo) {
-              <div class="relative min-h-0 overflow-hidden rounded border border-[#0b549e]/30 bg-white p-1.5">
+              <div class="relative min-h-0 overflow-hidden rounded border border-[#0b549e]/30 bg-white p-1.5 max-xl:h-[220px]">
                 <app-bar-chart
                   class="h-full"
                   [chartTitle]="'TOP 5 NHÓM LỖI ' + chart.stage"

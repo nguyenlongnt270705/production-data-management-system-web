@@ -36,7 +36,7 @@ type RoleListRow = Record<string, unknown> & {
   imports: [AppHeader, AppSidebar, RouterLink, DataTable, InputText, FormsModule],
   templateUrl: './role-list.html',
   host: {
-    class: 'block h-screen overflow-hidden',
+    class: 'block h-dvh overflow-hidden',
   },
 })
 export class RoleList implements OnInit {

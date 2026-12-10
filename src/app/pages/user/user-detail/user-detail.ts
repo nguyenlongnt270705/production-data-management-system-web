@@ -29,7 +29,7 @@ import { groupPermissions } from '../permission-groups';
   ],
   templateUrl: './user-detail.html',
   host: {
-    class: 'block h-screen overflow-hidden',
+    class: 'block h-dvh overflow-hidden',
   },
 })
 export class UserDetail implements OnInit {
