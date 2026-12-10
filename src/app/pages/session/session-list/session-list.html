@@ -47,12 +47,23 @@
         </nav>
 
         <div class="flex flex-wrap items-center gap-[7px]">
-          <a
-            routerLink="/session/create"
-            class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[11px] py-[5.4px] text-sm text-white no-underline"
-          >
-            Thêm mới
-          </a>
+          @if (canExport) {
+            <button
+              type="button"
+              class="cursor-pointer rounded-[6px] border border-[#08549e] bg-white px-[11px] py-[5.4px] text-sm text-[#08549e]"
+              (click)="exportOpen.set(true)"
+            >
+              Xuất Excel
+            </button>
+          }
+          @if (canCreate) {
+            <a
+              routerLink="/session/create"
+              class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[11px] py-[5.4px] text-sm text-white no-underline"
+            >
+              Thêm mới
+            </a>
+          }
         </div>
       </div>
 
@@ -129,3 +140,7 @@
     </main>
   </div>
 </div>
+
+@if (exportOpen()) {
+  <app-session-export-dialog (closed)="exportOpen.set(false)" />
+}

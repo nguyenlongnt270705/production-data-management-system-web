@@ -1,0 +1,90 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
+  <div
+    class="w-full max-w-[560px] rounded-[12px] border border-[#cfd6dd] bg-white p-5 shadow-xl"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="session-export-title"
+  >
+    <h2 id="session-export-title" class="mb-1 text-base font-semibold text-[#39465f]">Xuất file theo dõi tiến độ</h2>
+    <p class="mb-4 text-sm text-[#6b7c8f]">Chọn ngày, ca rồi chọn đủ 3 phiếu của 3 line.</p>
+
+    <div class="mb-4 flex gap-3">
+      <label class="flex min-w-0 flex-1 flex-col gap-1">
+        <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Ngày</span>
+        <app-date-picker [(ngModel)]="date" (ngModelChange)="load()" placeholder="dd/mm/yyyy" />
+      </label>
+      <label class="flex w-[160px] flex-col gap-1">
+        <span class="text-xs font-semibold uppercase text-[#6b7c8f]">Ca</span>
+        <app-select [(ngModel)]="shift" (ngModelChange)="load()" [options]="shiftOptions" />
+      </label>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      @if (loading()) {
+        <p class="py-6 text-center text-sm text-[#98a2b3]">Đang tải…</p>
+      } @else {
+        @for (choice of choices(); track choice.line) {
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-[8px] border px-3 py-2.5 text-left disabled:cursor-not-allowed"
+            [class.cursor-pointer]="!choice.blocked"
+            [class.border-[#08549e]]="choice.candidate && selected().has(choice.candidate.id)"
+            [class.bg-[#f4f8fd]]="choice.candidate && selected().has(choice.candidate.id)"
+            [class.border-[#cfd6dd]]="!choice.candidate || !selected().has(choice.candidate.id)"
+            [class.opacity-60]="!!choice.blocked"
+            [disabled]="!!choice.blocked"
+            [attr.aria-pressed]="choice.candidate ? selected().has(choice.candidate.id) : false"
+            (click)="toggle(choice)"
+          >
+            <span
+              class="flex size-5 shrink-0 items-center justify-center rounded-[4px] border text-xs text-white"
+              [class.border-[#08549e]]="choice.candidate && selected().has(choice.candidate.id)"
+              [class.bg-[#08549e]]="choice.candidate && selected().has(choice.candidate.id)"
+              [class.border-[#98a2b3]]="!choice.candidate || !selected().has(choice.candidate.id)"
+              aria-hidden="true"
+            >
+              @if (choice.candidate && selected().has(choice.candidate.id)) {
+                ✓
+              }
+            </span>
+            <span class="w-12 shrink-0 text-sm font-semibold text-[#111827]">{{ choice.line }}</span>
+            @if (choice.candidate; as c) {
+              <span class="min-w-0 flex-1 truncate text-sm text-[#39465f]">
+                {{ c.lineName }} · {{ c.productName }} · {{ c.orderCode }}
+              </span>
+              @if (choice.blocked) {
+                <span class="shrink-0 text-xs font-medium text-[#b54708]">{{ choice.blocked }}</span>
+              } @else {
+                <span class="shrink-0 text-xs text-[#6b7c8f]">{{ statusLabel[c.status] }}</span>
+              }
+            } @else {
+              <span class="min-w-0 flex-1 text-sm text-[#98a2b3]">{{ choice.blocked }}</span>
+            }
+          </button>
+        }
+      }
+    </div>
+
+    <div class="mt-5 flex items-center justify-between gap-2">
+      <span class="text-xs text-[#6b7c8f]">Đã chọn {{ selected().size }}/3</span>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          class="cursor-pointer rounded-[6px] border border-[#cfd6dd] bg-white px-3 py-2 text-sm text-[#39465f]"
+          [disabled]="exporting()"
+          (click)="close()"
+        >
+          Hủy
+        </button>
+        <button
+          type="button"
+          class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-3 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+          [disabled]="!canExport()"
+          (click)="export()"
+        >
+          {{ exporting() ? 'Đang xuất…' : 'Xuất Excel' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

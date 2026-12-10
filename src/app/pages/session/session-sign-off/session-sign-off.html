@@ -37,10 +37,41 @@
       }
     </div>
 
-    <!-- ĐC: làm sau -->
+    <!-- ĐC: đốc công được gán xác nhận sau khi TC chốt ca -->
     <div class="flex min-h-[120px] flex-col items-center gap-2 px-4 pt-3 pb-4 text-center">
       <p class="text-sm font-semibold text-[#111827]">ĐC xác nhận</p>
-      <p class="text-sm text-[#98a2b3]">Chưa xác nhận</p>
+      @if (dc(); as signed) {
+        <span
+          class="inline-flex items-center gap-1 rounded-full bg-[#ecfdf3] px-2.5 py-0.5 text-xs font-semibold text-[#027a48]"
+        >
+          <span aria-hidden="true">✓</span>
+          Đã xác nhận
+        </span>
+        <p class="text-base font-semibold text-[#111827]">{{ signed.name }}</p>
+        @if (signed.email) {
+          <p class="-mt-1.5 text-sm text-[#475467]">{{ signed.email }}</p>
+        }
+        @if (signed.date) {
+          <p class="text-xs text-[#6b7c8f]">{{ signed.date }}</p>
+        }
+      } @else if (canForemanConfirm()) {
+        <button
+          type="button"
+          class="mt-1 cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-4 py-2 text-sm font-medium text-white hover:bg-[#06467f] disabled:cursor-not-allowed disabled:opacity-60"
+          [disabled]="busy()"
+          (click)="foremanConfirm.emit()"
+        >
+          Xác nhận
+        </button>
+        <p class="text-xs text-[#6b7c8f]">Ghi họ tên và email của bạn; xác nhận rồi không huỷ được</p>
+      } @else {
+        <p class="text-sm text-[#98a2b3]">Chưa xác nhận</p>
+        @if (session() && !tc()) {
+          <p class="text-xs text-[#6b7c8f]">Đốc công xác nhận được sau khi TC chốt ca</p>
+        } @else if (foremanName()) {
+          <p class="text-xs text-[#6b7c8f]">Chờ đốc công {{ foremanName() }} xác nhận</p>
+        }
+      }
     </div>
   </div>
 </section>

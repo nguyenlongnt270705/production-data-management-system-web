@@ -9,6 +9,7 @@ import {
   APPROVAL_STATUS_LABEL,
   ApprovalRequestDto,
   ApprovalStatus,
+  APPROVAL_REQUEST_TYPE_LABEL,
 } from '../../../core/models/approval.model';
 import {
   SHIFT_LABEL,
@@ -39,6 +40,7 @@ type ApprovalListRow = Record<string, unknown> & {
   shift: string;
   status: string;
   statusCode: ApprovalStatus;
+  requestType: string;
   makerUsername: string;
   checkerUsername: string;
   createdDate: string;
@@ -71,6 +73,7 @@ export class ApprovalList implements OnInit {
   private readonly searchProduct$ = new Subject<string>();
 
   readonly columns: DataTableColumn[] = [
+    { key: 'requestType', header: 'Loại' },
     { key: 'lineCode', header: 'Line', sortable: true },
     { key: 'productName', header: 'Sản phẩm', sortable: true },
     { key: 'orderCode', header: 'Lệnh' },
@@ -293,6 +296,7 @@ function toRow(item: ApprovalRequestDto): ApprovalListRow {
     shift: SHIFT_LABEL[item.shift] ?? item.shift,
     status: APPROVAL_STATUS_LABEL[item.status] ?? item.status,
     statusCode: item.status,
+    requestType: APPROVAL_REQUEST_TYPE_LABEL[item.requestType ?? 'CREATE'],
     makerUsername: item.createdBy ?? '',
     checkerUsername: item.checkerUsername ?? '',
     createdDate: formatDateTime(item.createdDate),

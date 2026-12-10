@@ -38,7 +38,8 @@
           <button
             type="button"
             class="cursor-pointer rounded-[6px] border border-[#08549e] bg-[#08549e] px-[14px] py-[5.4px] text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
-            [disabled]="submitting() || !loaded()"
+            [disabled]="submitting() || !loaded() || !changed()"
+            [title]="loaded() && !changed() ? 'Chưa có thay đổi so với phiếu đang lưu' : ''"
             (click)="submit()"
           >
             Lưu

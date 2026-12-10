@@ -47,9 +47,12 @@ export const Endpoint = {
     search: '/api/sessions/search',
     byId: (id: number) => `/api/sessions/${id}`,
     close: (id: number) => `/api/sessions/${id}/close`,
+    foremanConfirm: (id: number) => `/api/sessions/${id}/foreman-confirm`,
     dashboard: '/api/sessions/dashboard',
     defectNames: '/api/sessions/defect-names',
     staffOptions: '/api/sessions/staff-options',
+    exportCandidates: '/api/sessions/export/candidates',
+    export: '/api/sessions/export',
   },
   approvals: {
     search: '/api/approvals/search',

@@ -21,6 +21,12 @@ export class ApiService {
       .pipe(map((response) => unwrap(response)));
   }
 
+  put<T>(path: string, body: unknown, context?: HttpContext): Observable<T> {
+    return this.http
+      .put<ApiResponse<T>>(this.url(path), body, context ? { context } : {})
+      .pipe(map((response) => unwrap(response)));
+  }
+
   postFormData<T>(path: string, formData: FormData, context?: HttpContext): Observable<T> {
     return this.http
       .post<ApiResponse<T>>(this.url(path), formData, context ? { context } : {})

@@ -17,9 +17,12 @@ export class SessionSignOff {
   readonly session = input<ProductionSessionDto | null>(null);
   /** Người xem có quyền SESSION_CLOSE và phiên đang ACTIVE. */
   readonly canClose = input(false);
+  /** Người xem là đốc công được gán, có quyền SESSION_FOREMAN_CONFIRM, phiên đã chốt, ĐC chưa xác nhận. */
+  readonly canForemanConfirm = input(false);
   readonly busy = input(false);
 
   readonly closeShift = output<void>();
+  readonly foremanConfirm = output<void>();
 
   readonly tc = computed(() => {
     const s = this.session();
@@ -32,4 +35,21 @@ export class SessionSignOff {
       date: formatDateTime(s.tcConfirmedDate),
     };
   });
+
+  readonly dc = computed(() => {
+    const s = this.session();
+    if (!s?.dcConfirmedBy) {
+      return null;
+    }
+    return {
+      name: s.dcConfirmedName || s.dcConfirmedBy,
+      email: s.dcConfirmedEmail ?? '',
+      date: formatDateTime(s.dcConfirmedDate),
+    };
+  });
+
+  /** Đốc công được gán (từ danh sách nhân sự) để ghi chú ai sẽ xác nhận. */
+  readonly foremanName = computed(
+    () => this.session()?.staff?.find((member) => member.role === 'FOREMAN')?.fullName ?? null,
+  );
 }

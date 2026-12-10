@@ -70,6 +70,17 @@ export interface StaffMember {
   avatarUrl?: string | null;
 }
 
+/** Phiếu để chọn khi xuất file tiến độ; pendingApproval = đang có yêu cầu sửa chờ duyệt. */
+export interface ExportCandidate {
+  id: number;
+  lineCode: ProductionLine;
+  lineName: string;
+  productName: string;
+  orderCode: string;
+  status: SessionStatus;
+  pendingApproval: boolean;
+}
+
 /** 1 dòng trong dropdown chọn nhân sự. */
 export interface StaffOption {
   id: number;
@@ -102,6 +113,11 @@ export interface ProductionSessionDto {
   tcConfirmedName?: string | null;
   tcConfirmedEmail?: string | null;
   tcConfirmedDate?: string | null;
+  /** ĐC xác nhận (đốc công được gán, sau chốt ca). */
+  dcConfirmedBy?: string | null;
+  dcConfirmedName?: string | null;
+  dcConfirmedEmail?: string | null;
+  dcConfirmedDate?: string | null;
   createdBy?: string | null;
   createdDate?: string | null;
   modifiedBy?: string | null;

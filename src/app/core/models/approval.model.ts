@@ -3,9 +3,19 @@ import { ProductionLine, ProductionStage, SessionHourRow, Shift, StaffMember } f
 /** Chỉ 3 trạng thái: chờ duyệt / từ chối / đã duyệt. */
 export type ApprovalStatus = 'PENDING' | 'REJECTED' | 'APPROVED';
 
+/** CREATE = tạo phiếu mới; UPDATE = sửa phiếu sessionId. */
+export type ApprovalRequestType = 'CREATE' | 'UPDATE';
+
+export const APPROVAL_REQUEST_TYPE_LABEL: Record<ApprovalRequestType, string> = {
+  CREATE: 'Tạo mới',
+  UPDATE: 'Sửa phiếu',
+};
+
 export interface ApprovalRequestDto {
   id: number;
   status: ApprovalStatus;
+  requestType?: ApprovalRequestType;
+  sessionId?: number | null;
   productionDate: string;
   shift: Shift;
   lineCode: ProductionLine;

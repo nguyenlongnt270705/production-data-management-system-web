@@ -54,7 +54,18 @@ export class SessionDetail implements OnInit {
   readonly canClose = computed(
     () => this.status() === 'ACTIVE' && !this.closed() && this.auth.hasPermission('SESSION_CLOSE'),
   );
-  readonly confirmClose = signal(false);
+  /** Đốc công được gán + có quyền, TC đã chốt, ĐC chưa xác nhận. */
+  readonly canForemanConfirm = computed(() => {
+    const s = this.session();
+    return (
+      !!s?.tcConfirmedBy &&
+      !s.dcConfirmedBy &&
+      this.auth.hasPermission('SESSION_FOREMAN_CONFIRM') &&
+      s.staff?.find((member) => member.role === 'FOREMAN')?.userId === this.auth.profile()?.id
+    );
+  });
+  /** Hộp xác nhận đang mở: chốt ca (TC) hoặc xác nhận (ĐC). */
+  readonly pendingSign = signal<'close' | 'foreman' | null>(null);
   readonly closing = signal(false);
   private sessionId: number | null = null;
 
@@ -88,30 +99,34 @@ export class SessionDetail implements OnInit {
 
   cancelCloseShift(): void {
     if (!this.closing()) {
-      this.confirmClose.set(false);
+      this.pendingSign.set(null);
     }
   }
 
-  /** Chốt ca: ghi họ tên + email người bấm (TC xác nhận). */
-  closeShift(): void {
+  /** Chốt ca (TC) hoặc ĐC xác nhận: ghi họ tên + email người bấm. */
+  submitSign(): void {
     const id = this.sessionId;
-    if (id === null || this.closing()) {
+    const action = this.pendingSign();
+    if (id === null || action === null || this.closing()) {
       return;
     }
+    const isClose = action === 'close';
     this.closing.set(true);
-    this.sessionService
-      .close(id)
+    (isClose ? this.sessionService.close(id) : this.sessionService.foremanConfirm(id))
       .pipe(finalize(() => this.closing.set(false)))
       .subscribe({
         next: (dto) => {
-          this.confirmClose.set(false);
+          this.pendingSign.set(null);
           this.session.set(dto);
           this.status.set(dto.status);
-          this.toast.success('Đã chốt ca', 'Phiếu đã được TC xác nhận.');
+          this.toast.success(
+            isClose ? 'Đã chốt ca' : 'Đã xác nhận',
+            isClose ? 'Phiếu đã được TC xác nhận.' : 'Phiếu đã được đốc công xác nhận.',
+          );
         },
         error: (error: unknown) => {
-          this.confirmClose.set(false);
-          this.toast.error('Chốt ca thất bại', readErrorMessage(error));
+          this.pendingSign.set(null);
+          this.toast.error(isClose ? 'Chốt ca thất bại' : 'Xác nhận thất bại', readErrorMessage(error));
           // Có thể người khác vừa chốt / khóa → tải lại để thấy trạng thái mới.
           this.loadDetail(id);
         },

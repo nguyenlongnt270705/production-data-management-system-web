@@ -7,6 +7,7 @@ import { readErrorMessage } from '../../../core/interceptors/interceptor.util';
 import {
   APPROVAL_STATUS_LABEL,
   ApprovalStatus,
+  APPROVAL_REQUEST_TYPE_LABEL,
 } from '../../../core/models/approval.model';
 import { SHIFT_LABEL } from '../../../core/models/session.model';
 import { ApprovalService } from '../../../core/services/approval.service';
@@ -47,6 +48,7 @@ export class ApprovalDetail implements OnInit {
   readonly makerUsername = signal('');
   readonly checkerUsername = signal('');
   readonly loaded = signal(false);
+  readonly requestTypeLabel = signal('');
   readonly staffOptions = signal<AppSelectOption[]>([]);
   readonly acting = signal(false);
   /** Popup xác nhận Duyệt / Từ chối. */
@@ -166,6 +168,7 @@ export class ApprovalDetail implements OnInit {
           });
           this.form.disable({ emitEvent: false });
           this.status.set(dto.status);
+          this.requestTypeLabel.set(APPROVAL_REQUEST_TYPE_LABEL[dto.requestType ?? 'CREATE']);
           this.rejectReason.set(dto.rejectReason ?? '');
           this.makerUsername.set(dto.createdBy ?? '');
           this.checkerUsername.set(dto.checkerUsername ?? '');

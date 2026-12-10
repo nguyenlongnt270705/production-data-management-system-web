@@ -15,6 +15,8 @@ import {
   ProductionLine,
 } from '../../../core/models/session.model';
 import { SessionService } from '../../../core/services/session.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { SessionExportDialog } from '../session-export-dialog/session-export-dialog';
 import { AppHeader } from '../../../shared/components/app-header/app-header';
 import { AppSidebar } from '../../../shared/components/app-sidebar/app-sidebar';
 import { DataTable } from '../../../shared/components/data-table/data-table';
@@ -45,7 +47,7 @@ type SessionListRow = Record<string, unknown> & {
 
 @Component({
   selector: 'app-session-list',
-  imports: [AppHeader, AppSidebar, RouterLink, DataTable, InputText, AppSelect, FormsModule],
+  imports: [AppHeader, AppSidebar, RouterLink, DataTable, InputText, AppSelect, FormsModule, SessionExportDialog],
   templateUrl: './session-list.html',
   host: {
     class: 'block h-screen overflow-hidden',
@@ -57,6 +59,12 @@ export class SessionList implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly auth = inject(AuthService);
+
+  /** Nút Thêm mới / Xuất Excel theo quyền. */
+  readonly canCreate = this.auth.hasPermission('SESSION_CREATE');
+  readonly canExport = this.auth.hasPermission('SESSION_EXPORT');
+  readonly exportOpen = signal(false);
   private readonly searchLine$ = new Subject<string>();
   private readonly searchProduct$ = new Subject<string>();
 
