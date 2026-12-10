@@ -1,0 +1,65 @@
+# Một cổng duy nhất cho người dùng: web + API + websocket + ảnh, cùng origin nên không vướng CORS.
+# backend / minio là tên service trong docker-compose.prod.yml.
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Nhập Excel / upload avatar (BE cho tối đa 20MB)
+    client_max_body_size 20m;
+
+    # DNS nội bộ của docker, tra lại IP mỗi 10s: build lại riêng backend (IP mới) nginx vẫn gọi đúng
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $pdms_backend http://backend:8080;
+    set $pdms_minio http://minio:9000;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    location /api/ {
+        proxy_pass $pdms_backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+
+    # Websocket cập nhật realtime (chart, danh sách phiếu)
+    location /ws {
+        proxy_pass $pdms_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_read_timeout 1h;
+    }
+
+    # Ảnh đại diện trong MinIO: MINIO_PUBLIC_URL = địa chỉ web → http://<server>/<bucket>/<file>
+    # ^~ : ưu tiên hơn rule cache file .png/.jpg bên dưới
+    location ^~ /${MINIO_BUCKET}/ {
+        proxy_pass $pdms_minio;
+        proxy_set_header Host minio:9000;
+    }
+
+    # File build có hash trong tên → cache lâu
+    location ~* \.(?:js|css|woff2?|ttf|svg|png|jpg|jpeg|gif|ico|webp)$ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # Đường dẫn của Angular (/session/1, /home...) → index.html, F5 không bị 404
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}
